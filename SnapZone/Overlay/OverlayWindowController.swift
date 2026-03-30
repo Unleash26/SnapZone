@@ -1,0 +1,128 @@
+import AppKit
+import SwiftUI
+
+/// 画面最前面に常駐する透明なオーバーレイウィンドウ
+final class OverlayWindowController: NSWindowController {
+    static let shared = OverlayWindowController()
+
+    private var overlayView: OverlayHostingView?
+    private var hoveredZoneID: UUID? = nil
+    private var currentLayout: Layout?
+
+    private init() {
+        let window = NSWindow(
+            contentRect: .zero,
+            styleMask: .borderless,
+            backing: .buffered,
+            defer: false
+        )
+        window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.maximumWindow)) - 1)
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        window.isOpaque = false
+        window.hasShadow = false
+        window.backgroundColor = .clear
+        window.ignoresMouseEvents = true
+        window.alphaValue = 0
+
+        super.init(window: window)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    // MARK: - Public API
+
+    /// テスト表示（ゾーンエディタの「テスト」ボタン用）
+    func show(layout: Layout) {
+        currentLayout = layout
+        setupIfNeeded(layout: layout)
+        animateIn()
+    }
+
+    /// スナップ中表示
+    func showForSnap() {
+        let layout = currentLayout ?? LayoutStore.shared.activeLayout ?? LayoutTemplates.half
+        currentLayout = layout
+        // SnapEngine にも現在のレイアウトを渡す
+        SnapEngine.shared.updateLayout(layout)
+        setupIfNeeded(layout: layout)
+        animateIn()
+    }
+
+    func hide() {
+        animateOut()
+    }
+
+    func highlightZone(id: UUID?) {
+        hoveredZoneID = id
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.overlayView?.rootView = self.makeOverlayView()
+        }
+    }
+
+    // MARK: - Private
+
+    private func setupIfNeeded(layout: Layout) {
+        guard let screen = targetScreen() else { return }
+        let screenFrame = screen.frame
+
+        if overlayView == nil {
+            // 初回のみ生成
+            window?.setFrame(screenFrame, display: false)
+            let host = OverlayHostingView(rootView: makeOverlayView())
+            // contentView のフレームは window ローカル座標（左下原点, origin = (0,0)）
+            host.frame = NSRect(origin: .zero, size: screenFrame.size)
+            window?.contentView = host
+            overlayView = host
+            window?.orderFrontRegardless()
+        } else {
+            // スクリーンサイズが変わっていれば更新
+            if window?.frame != screenFrame {
+                window?.setFrame(screenFrame, display: false)
+                overlayView?.frame = NSRect(origin: .zero, size: screenFrame.size)
+            }
+            // レイアウト・ホバー状態だけ差し替え（NSHostingViewは使い回す）
+            overlayView?.rootView = makeOverlayView()
+        }
+        // hide() の completion で orderOut 済みでも、再表示時に必ず前面化
+        window?.orderFrontRegardless()
+    }
+
+    private func targetScreen() -> NSScreen? {
+        let mouse = NSEvent.mouseLocation
+        return NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main
+    }
+
+    private func makeOverlayView() -> OverlayView {
+        OverlayView(
+            layout: currentLayout ?? LayoutStore.shared.activeLayout ?? LayoutTemplates.half,
+            hoveredZoneID: hoveredZoneID
+        )
+    }
+
+    private func animateIn() {
+        let speed = AppConfig.shared.animationSpeed
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = speed.fadeIn
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            window?.animator().alphaValue = 1
+        }
+    }
+
+    private func animateOut() {
+        let speed = AppConfig.shared.animationSpeed
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = speed.fadeOut
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            window?.animator().alphaValue = 0
+        } completionHandler: { [weak self] in
+            // 途中で再表示された場合は隠さない
+            guard let self, let win = self.window, win.alphaValue <= 0.001 else { return }
+            self.window?.orderOut(nil)
+            self.hoveredZoneID = nil
+        }
+    }
+}
+
+/// NSHostingView サブクラス（rootView を動的更新可能）
+final class OverlayHostingView: NSHostingView<OverlayView> {}
