@@ -40,7 +40,8 @@ final class OverlayWindowController: NSWindowController {
 
     /// スナップ中表示
     func showForSnap() {
-        let layout = currentLayout ?? LayoutStore.shared.activeLayout ?? LayoutTemplates.half
+        // 通常スナップ時は常に「現在アクティブなレイアウト」を最優先で使う
+        let layout = LayoutStore.shared.activeLayout ?? currentLayout ?? LayoutTemplates.half
         currentLayout = layout
         // SnapEngine にも現在のレイアウトを渡す
         SnapEngine.shared.updateLayout(layout)

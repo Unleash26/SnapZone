@@ -19,6 +19,7 @@
 		9E52362E27043D460FCF1497 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A76BFA8A7BA7E472D6E5C5A /* SettingsView.swift */; };
 		A60C5D405CAE0B8CA9C939E3 /* OverlayWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44368AEC0FF2903F822EA276 /* OverlayWindowController.swift */; };
 		A64F445E878833278AEC89F7 /* SnapEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EBA3B6665E64526A6832FD7 /* SnapEngine.swift */; };
+		AEA6EEDA78A778876CFDCD30 /* ZoneInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB38C17032D50C3239A724D8 /* ZoneInspectorView.swift */; };
 		B5D842AA83E80A235D81275E /* SnapZoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DF8408FC28A4040C1FFD37A /* SnapZoneApp.swift */; };
 		B84DBB38FB7C8FFB630A1759 /* OnboardingWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37C154933D7F2A5088E289BF /* OnboardingWindow.swift */; };
 		DB772369EABD1D3F744E48A5 /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0915BC221B165CB4D72ADC97 /* Layout.swift */; };
@@ -46,6 +47,7 @@
 		5DF8408FC28A4040C1FFD37A /* SnapZoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapZoneApp.swift; sourceTree = "<group>"; };
 		9B5EE0DB1899FFC54942A269 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9C0C681B5C605456BCF5A28B /* ZoneCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneCanvasView.swift; sourceTree = "<group>"; };
+		BB38C17032D50C3239A724D8 /* ZoneInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneInspectorView.swift; sourceTree = "<group>"; };
 		BC4BB4D85C6E52D2355B5DC1 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		C160BAFD1B265DFA20D6C32E /* WindowMover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowMover.swift; sourceTree = "<group>"; };
 		D23318700D3606781D81D486 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
@@ -173,6 +175,7 @@
 				9C0C681B5C605456BCF5A28B /* ZoneCanvasView.swift */,
 				1E4845305E72CEA25D743A47 /* ZoneEditorView.swift */,
 				F71BA165383CEFD95E41553D /* ZoneEditorWindow.swift */,
+				BB38C17032D50C3239A724D8 /* ZoneInspectorView.swift */,
 			);
 			path = ZoneEditor;
 			sourceTree = "<group>";
@@ -267,6 +270,7 @@
 				E3623B90078993F2DFFD583F /* ZoneCanvasView.swift in Sources */,
 				528FBAF228B0B26A5D682094 /* ZoneEditorView.swift in Sources */,
 				302DC2C19455A03E0E821CC8 /* ZoneEditorWindow.swift in Sources */,
+				AEA6EEDA78A778876CFDCD30 /* ZoneInspectorView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

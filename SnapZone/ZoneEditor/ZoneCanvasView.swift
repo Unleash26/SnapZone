@@ -1,204 +1,513 @@
 import SwiftUI
 
+// MARK: - ZoneSharedEdge (top-level, used by ZoneCanvasView + EdgeDividerHandle)
+
+struct ZoneSharedEdge: Identifiable {
+    let id: String
+    enum Axis { case vertical, horizontal }
+    let axis: Axis
+    let position: Double
+    let spanMin:  Double
+    let spanMax:  Double
+}
+
 // MARK: - ZoneCanvasView
 
 struct ZoneCanvasView: View {
     @Binding var layout: Layout
     @Binding var selectedZoneID: UUID?
+    var onCommit: (() -> Void)? = nil
+
+    @State private var sliceStart: CGPoint? = nil
+    @State private var sliceEnd:   CGPoint? = nil
+    @State private var sliceIsVertical = true
+    @State private var hoveredZoneID: UUID? = nil
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
-                // Background
+                // 1. Background — slice + deselect
                 Color.clear
                     .contentShape(Rectangle())
+                    .gesture(sliceGesture(geo: geo))
                     .onTapGesture { selectedZoneID = nil }
+                    .zIndex(0)
 
-                // Render each zone
+                // 2. Zone bodies — no edge handles
                 ForEach($layout.zones) { $zone in
                     ZoneCellView(
                         zone: $zone,
+                        allZones: $layout.zones,
                         isSelected: zone.id == selectedZoneID,
                         canvasSize: geo.size,
-                        onSelect: { selectedZoneID = zone.id },
+                        onSelect:   { selectedZoneID = zone.id },
                         onDeselect: { selectedZoneID = nil },
-                        onSplitH: { splitH(zone: zone, geo: geo) },
-                        onSplitV: { splitV(zone: zone, geo: geo) },
-                        onDelete: {
-                            layout.zones.removeAll { $0.id == zone.id }
-                            if selectedZoneID == zone.id { selectedZoneID = nil }
+                        onSplitH:   { splitH(zone: zone) },
+                        onSplitV:   { splitV(zone: zone) },
+                        onDelete:   { deleteZone(zone) },
+                        onCommit:   onCommit,
+                        onHoverChange: { isHovered in
+                            if isHovered { hoveredZoneID = zone.id }
+                            else if hoveredZoneID == zone.id { hoveredZoneID = nil }
                         }
                     )
+                    // Selected zone rises above siblings — fixes z-order misfire
+                    .zIndex(zone.id == hoveredZoneID ? 6 : (zone.id == selectedZoneID ? 5 : 1))
+                }
+
+                // 3. Edge divider handles
+                let edges: [ZoneSharedEdge] = computeEdges(geo: geo)
+                ForEach(edges) { edge in
+                    EdgeDividerHandle(
+                        edge: edge,
+                        layout: $layout,
+                        canvasSize: geo.size,
+                        onCommit: onCommit
+                    )
+                    .zIndex(20) // always on top
+                }
+
+                // 4. Slice preview
+                if let s = sliceStart, let e = sliceEnd {
+                    slicePreview(start: s, end: e, geo: geo).zIndex(30)
                 }
             }
         }
     }
 
-    private func splitH(zone: Zone, geo: GeometryProxy) {
-        guard let idx = layout.zones.firstIndex(where: { $0.id == zone.id }) else { return }
-        let r = zone.frame.cgRect
-        var z1 = zone; z1.frame = CodableRect(CGRect(x: r.minX, y: r.minY, width: r.width / 2, height: r.height))
-        let z2 = Zone(frame: CodableRect(CGRect(x: r.midX, y: r.minY, width: r.width / 2, height: r.height)), colorIndex: (zone.colorIndex + 1) % 8)
-        layout.zones[idx] = z1
-        layout.zones.insert(z2, at: idx + 1)
-        selectedZoneID = z1.id
+    // MARK: - Shared Edge Detection
+
+    private func computeEdges(geo: GeometryProxy) -> [ZoneSharedEdge] {
+        var result: [ZoneSharedEdge] = []
+        let zones = layout.zones
+        let tol = 0.025
+        var usedV = Set<Int>()
+        var usedH = Set<Int>()
+
+        for i in zones.indices {
+            for j in zones.indices where j > i {
+                let a = zones[i].frame.cgRect
+                let b = zones[j].frame.cgRect
+
+                // Vertical shared edge
+                let isRightLeft = abs(a.maxX - b.minX) < tol
+                let isLeftRight = abs(b.maxX - a.minX) < tol
+                
+                if isRightLeft || isLeftRight {
+                    let edgePos = isRightLeft ? a.maxX : b.maxX
+                    let vKey = Int((edgePos * 1000).rounded())
+                    if !usedV.contains(vKey) {
+                        let yMin = max(a.minY, b.minY)
+                        let yMax = min(a.maxY, b.maxY)
+                        if yMax > yMin + tol {
+                            usedV.insert(vKey)
+                            result.append(ZoneSharedEdge(id: "v-\(i)-\(j)", axis: .vertical, position: edgePos, spanMin: yMin, spanMax: yMax))
+                        }
+                    }
+                }
+
+                // Horizontal shared edge
+                let isBottomTop = abs(a.maxY - b.minY) < tol
+                let isTopBottom = abs(b.maxY - a.minY) < tol
+
+                if isBottomTop || isTopBottom {
+                    let edgePos = isBottomTop ? a.maxY : b.maxY
+                    let hKey = Int((edgePos * 1000).rounded())
+                    if !usedH.contains(hKey) {
+                        let xMin = max(a.minX, b.minX)
+                        let xMax = min(a.maxX, b.maxX)
+                        if xMax > xMin + tol {
+                            usedH.insert(hKey)
+                            result.append(ZoneSharedEdge(id: "h-\(i)-\(j)", axis: .horizontal, position: edgePos, spanMin: xMin, spanMax: xMax))
+                        }
+                    }
+                }
+            }
+        }
+        return result
     }
 
-    private func splitV(zone: Zone, geo: GeometryProxy) {
+    // MARK: - Slice Preview
+
+    @ViewBuilder
+    private func slicePreview(start: CGPoint, end: CGPoint, geo: GeometryProxy) -> some View {
+        let midX = (start.x + end.x) / 2
+        let midY = (start.y + end.y) / 2
+        Canvas { ctx, size in
+            var path = Path()
+            if sliceIsVertical {
+                path.move(to: CGPoint(x: midX, y: 0))
+                path.addLine(to: CGPoint(x: midX, y: size.height))
+            } else {
+                path.move(to: CGPoint(x: 0, y: midY))
+                path.addLine(to: CGPoint(x: size.width, y: midY))
+            }
+            ctx.stroke(path, with: .color(.white.opacity(0.85)),
+                       style: StrokeStyle(lineWidth: 2, dash: [8, 5]))
+        }
+        .allowsHitTesting(false)
+    }
+
+    // MARK: - Slice Gesture
+
+    private func sliceGesture(geo: GeometryProxy) -> some Gesture {
+        DragGesture(minimumDistance: 12)
+            .onChanged { v in
+                if sliceStart == nil { sliceStart = v.startLocation }
+                sliceEnd = v.location
+                sliceIsVertical = abs(v.translation.width) >= abs(v.translation.height)
+            }
+            .onEnded { v in
+                if let s = sliceStart { performSlice(start: s, end: v.location, geo: geo) }
+                sliceStart = nil; sliceEnd = nil
+                onCommit?()
+            }
+    }
+
+    private func performSlice(start: CGPoint, end: CGPoint, geo: GeometryProxy) {
+        let normX = snap(((start.x + end.x) / 2) / geo.size.width)
+        let normY = snap(((start.y + end.y) / 2) / geo.size.height)
+        let min4  = 0.04
+        var newZones: [Zone] = []
+        var hit = false
+
+        for zone in layout.zones {
+            let r = zone.frame.cgRect
+            if sliceIsVertical, normX > r.minX + min4, normX < r.maxX - min4 {
+                var z1 = zone
+                z1.frame = CodableRect(x: r.minX, y: r.minY, width: normX - r.minX, height: r.height)
+                let z2 = Zone(frame: CodableRect(x: normX, y: r.minY, width: r.maxX - normX, height: r.height),
+                              colorIndex: (zone.colorIndex + 1) % 8)
+                newZones += [z1, z2]; hit = true
+            } else if !sliceIsVertical, normY > r.minY + min4, normY < r.maxY - min4 {
+                var z1 = zone
+                z1.frame = CodableRect(x: r.minX, y: r.minY, width: r.width, height: normY - r.minY)
+                let z2 = Zone(frame: CodableRect(x: r.minX, y: normY, width: r.width, height: r.maxY - normY),
+                              colorIndex: (zone.colorIndex + 1) % 8)
+                newZones += [z1, z2]; hit = true
+            } else {
+                newZones.append(zone)
+            }
+        }
+        if hit { layout.zones = newZones; selectedZoneID = nil }
+    }
+
+    // MARK: - Split / Delete
+
+    private func splitH(zone: Zone) {
         guard let idx = layout.zones.firstIndex(where: { $0.id == zone.id }) else { return }
         let r = zone.frame.cgRect
-        var z1 = zone; z1.frame = CodableRect(CGRect(x: r.minX, y: r.minY, width: r.width, height: r.height / 2))
-        let z2 = Zone(frame: CodableRect(CGRect(x: r.minX, y: r.midY, width: r.width, height: r.height / 2)), colorIndex: (zone.colorIndex + 1) % 8)
-        layout.zones[idx] = z1
-        layout.zones.insert(z2, at: idx + 1)
-        selectedZoneID = z1.id
+        var z1 = zone
+        z1.frame = CodableRect(x: r.minX, y: r.minY, width: r.width / 2, height: r.height)
+        let z2 = Zone(frame: CodableRect(x: r.midX, y: r.minY, width: r.width / 2, height: r.height),
+                      colorIndex: (zone.colorIndex + 1) % 8)
+        layout.zones[idx] = z1; layout.zones.insert(z2, at: idx + 1)
+        selectedZoneID = z1.id; onCommit?()
+    }
+
+    private func splitV(zone: Zone) {
+        guard let idx = layout.zones.firstIndex(where: { $0.id == zone.id }) else { return }
+        let r = zone.frame.cgRect
+        var z1 = zone
+        z1.frame = CodableRect(x: r.minX, y: r.minY, width: r.width, height: r.height / 2)
+        let z2 = Zone(frame: CodableRect(x: r.minX, y: r.midY, width: r.width, height: r.height / 2),
+                      colorIndex: (zone.colorIndex + 1) % 8)
+        layout.zones[idx] = z1; layout.zones.insert(z2, at: idx + 1)
+        selectedZoneID = z1.id; onCommit?()
+    }
+
+    private func deleteZone(_ zone: Zone) {
+        guard layout.zones.count > 1 else { return }
+        let r = zone.frame.cgRect; let eps = 0.018
+        var bestIdx: Int? = nil; var bestArea: Double = -1
+        for (i, other) in layout.zones.enumerated() {
+            guard other.id != zone.id else { continue }
+            let o = other.frame.cgRect; let area = o.width * o.height
+            let adj = (abs(o.minX - r.maxX) < eps && o.minY < r.maxY && o.maxY > r.minY) ||
+                      (abs(o.maxX - r.minX) < eps && o.minY < r.maxY && o.maxY > r.minY) ||
+                      (abs(o.minY - r.maxY) < eps && o.minX < r.maxX && o.maxX > r.minX) ||
+                      (abs(o.maxY - r.minY) < eps && o.minX < r.maxX && o.maxX > r.minX)
+            if adj && area > bestArea { bestArea = area; bestIdx = i }
+        }
+        if let idx = bestIdx { layout.zones[idx].frame = CodableRect(layout.zones[idx].frame.cgRect.union(r)) }
+        layout.zones.removeAll { $0.id == zone.id }
+        if selectedZoneID == zone.id { selectedZoneID = nil }
+        onCommit?()
+    }
+
+    private func snap(_ v: Double) -> Double { (v / 0.05).rounded() * 0.05 }
+}
+
+// MARK: - EdgeDividerHandle
+// Rendered ABOVE all zones — no z-order interference
+
+struct EdgeDividerHandle: View {
+
+    let edge: ZoneSharedEdge
+    @Binding var layout: Layout
+    let canvasSize: CGSize
+    var onCommit: (() -> Void)?
+
+    @State private var dragStart: Double? = nil
+    @State private var isHovered = false
+
+    private let tol    = 0.025 // relaxed tolerance for edge detection
+    private let snap   = 0.01 // 1% granularity
+    private let minSz  = 0.04 // allow smaller zones during drag
+    private let hitW: CGFloat = 24   // wider hit area for easier grab
+
+    var body: some View {
+        switch edge.axis {
+        case .vertical:
+            let px  = edge.position * canvasSize.width
+            let sy  = edge.spanMin  * canvasSize.height
+            let sh  = (edge.spanMax - edge.spanMin) * canvasSize.height
+            ZStack {
+                // Hit area
+                Color.clear
+                    .frame(width: hitW, height: sh)
+                    .contentShape(Rectangle())
+                // Visual bar
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(Color.white.opacity(isHovered || dragStart != nil ? 0.90 : 0.25))
+                    .frame(width: isHovered || dragStart != nil ? 5 : 3, height: sh)
+                    .shadow(color: .accentColor.opacity(isHovered ? 1.0 : 0), radius: 5)
+                    .animation(.easeInOut(duration: 0.12), value: isHovered)
+            }
+            .offset(x: px - hitW / 2, y: sy)
+            .gesture(vDrag)
+            .cursor(.resizeLeftRight)
+            .onHover { isHovered = $0 }
+
+        case .horizontal:
+            let py  = edge.position * canvasSize.height
+            let sx  = edge.spanMin  * canvasSize.width
+            let sw  = (edge.spanMax - edge.spanMin) * canvasSize.width
+            ZStack {
+                Color.clear
+                    .frame(width: sw, height: hitW)
+                    .contentShape(Rectangle())
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(Color.white.opacity(isHovered || dragStart != nil ? 0.85 : 0.22))
+                    .frame(width: sw, height: isHovered || dragStart != nil ? 4 : 2)
+                    .shadow(color: .accentColor.opacity(isHovered ? 0.9 : 0), radius: 4)
+                    .animation(.easeInOut(duration: 0.12), value: isHovered)
+            }
+            .offset(x: sx, y: py - hitW / 2)
+            .gesture(hDrag)
+            .cursor(.resizeUpDown)
+            .onHover { isHovered = $0 }
+        }
+    }
+
+    // MARK: Vertical drag
+
+    private var vDrag: some Gesture {
+        DragGesture(minimumDistance: 1)
+            .onChanged { v in
+                if dragStart == nil { dragStart = edge.position }
+                guard let start = dragStart else { return }
+                let delta = Double(v.translation.width) / Double(canvasSize.width)
+                var newX = start + delta
+                let leftLimit  = layout.zones.filter { abs($0.frame.cgRect.maxX - start) < tol }.map { $0.frame.x + minSz }.max() ?? 0
+                let rightLimit = layout.zones.filter { abs($0.frame.x - start) < tol }.map { $0.frame.cgRect.maxX - minSz }.min() ?? 1
+                newX = min(rightLimit, max(leftLimit, newX))
+                
+                let isShift = NSEvent.modifierFlags.contains(.shift)
+                let fineSnap = isShift ? 0.005 : snap
+                newX = (newX / fineSnap).rounded() * fineSnap
+                
+                for i in layout.zones.indices {
+                    let f = layout.zones[i].frame.cgRect
+                    if abs(f.maxX - start) < tol * 2 {
+                        layout.zones[i].frame = CodableRect(x: f.minX, y: f.minY, width: newX - f.minX, height: f.height)
+                    } else if abs(f.minX - start) < tol * 2 {
+                        layout.zones[i].frame = CodableRect(x: newX, y: f.minY, width: f.maxX - newX, height: f.height)
+                    }
+                }
+            }
+            .onEnded { _ in dragStart = nil; onCommit?() }
+    }
+
+    // MARK: Horizontal drag
+
+    private var hDrag: some Gesture {
+        DragGesture(minimumDistance: 1)
+            .onChanged { v in
+                if dragStart == nil { dragStart = edge.position }
+                guard let start = dragStart else { return }
+                let delta = Double(v.translation.height) / Double(canvasSize.height)
+                var newY = start + delta
+                let topLimit = layout.zones.filter { abs($0.frame.cgRect.maxY - start) < tol }.map { $0.frame.y + minSz }.max() ?? 0
+                let btmLimit = layout.zones.filter { abs($0.frame.y - start) < tol }.map { $0.frame.cgRect.maxY - minSz }.min() ?? 1
+                newY = min(btmLimit, max(topLimit, newY))
+                
+                let isShift = NSEvent.modifierFlags.contains(.shift)
+                let fineSnap = isShift ? 0.005 : snap
+                newY = (newY / fineSnap).rounded() * fineSnap
+                
+                for i in layout.zones.indices {
+                    let f = layout.zones[i].frame.cgRect
+                    if abs(f.maxY - start) < tol * 2 {
+                        layout.zones[i].frame = CodableRect(x: f.minX, y: f.minY, width: f.width, height: newY - f.minY)
+                    } else if abs(f.minY - start) < tol * 2 {
+                        layout.zones[i].frame = CodableRect(x: f.minX, y: newY, width: f.width, height: f.maxY - newY)
+                    }
+                }
+            }
+            .onEnded { _ in dragStart = nil; onCommit?() }
     }
 }
 
-// MARK: - ZoneCellView
+// MARK: - ZoneCellView  (no edge handles — handled by EdgeDividerHandle above)
 
 struct ZoneCellView: View {
     @Binding var zone: Zone
-    let isSelected: Bool
-    let canvasSize: CGSize
-    let onSelect: () -> Void
-    let onDeselect: () -> Void
-    let onSplitH: () -> Void
-    let onSplitV: () -> Void
-    let onDelete: () -> Void
+    @Binding var allZones: [Zone]
+    let isSelected:  Bool
+    let canvasSize:  CGSize
+    let onSelect:    () -> Void
+    let onDeselect:  () -> Void
+    let onSplitH:    () -> Void
+    let onSplitV:    () -> Void
+    let onDelete:    () -> Void
+    var onCommit:    (() -> Void)?
+    var onHoverChange: ((Bool) -> Void)? = nil
 
-    @State private var dragStartOrigin: CGPoint? = nil
+    @State private var bodyOrigin: CGPoint? = nil
+    @State private var isHovered  = false
 
-    enum Edge { case trailing, bottom, bottomTrailing }
-
-    private var frame: CGRect { zone.frame.cgRect }
-    private var color: CodableColor { zone.color }
-
-    private var pixelX: CGFloat { frame.minX * canvasSize.width }
-    private var pixelY: CGFloat { frame.minY * canvasSize.height }
-    private var pixelW: CGFloat { max(40, frame.width * canvasSize.width - 2) }
-    private var pixelH: CGFloat { max(40, frame.height * canvasSize.height - 2) }
+    private var f:  CGRect        { zone.frame.cgRect }
+    private var col: CodableColor { zone.color }
+    private var tint: Color       { Color(red: col.red, green: col.green, blue: col.blue) }
+    private var px: CGFloat { f.minX * canvasSize.width }
+    private var py: CGFloat { f.minY * canvasSize.height }
+    private var pw: CGFloat { max(60, f.width  * canvasSize.width) }
+    private var ph: CGFloat { max(40, f.height * canvasSize.height) }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            // Zone body — ドラッグで移動
-            RoundedRectangle(cornerRadius: 6)
-                .fill(Color(red: color.red, green: color.green, blue: color.blue)
-                    .opacity(isSelected ? 0.40 : 0.25))
+            // Body fill
+            RoundedRectangle(cornerRadius: 8)
+                .fill(tint.opacity(isSelected ? 0.28 : (isHovered ? 0.18 : 0.12)))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(
-                            Color(red: color.red, green: color.green, blue: color.blue)
-                                .opacity(isSelected ? 1.0 : 0.6),
-                            lineWidth: isSelected ? 2 : 1
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(
+                            tint.opacity(isSelected ? 1.0 : (isHovered ? 0.70 : 0.40)),
+                            lineWidth: isSelected ? 2.5 : 1.5
                         )
                 )
-                .gesture(
-                    DragGesture(minimumDistance: 3)
-                        .onChanged { v in
-                            // ドラッグ開始時の座標を一度だけ記録する
-                            // （毎フレーム frame が変わるため差分で計算しないと暴れる）
-                            if dragStartOrigin == nil {
-                                dragStartOrigin = CGPoint(x: frame.minX, y: frame.minY)
-                                if !isSelected { onSelect() }
-                            }
-                            guard let start = dragStartOrigin else { return }
-                            let newX = max(0, min(1.0 - frame.width,
-                                start.x + Double(v.translation.width)  / Double(canvasSize.width)))
-                            let newY = max(0, min(1.0 - frame.height,
-                                start.y + Double(v.translation.height) / Double(canvasSize.height)))
-                            zone.frame = CodableRect(x: newX, y: newY,
-                                                     width: frame.width, height: frame.height)
-                        }
-                        .onEnded { _ in dragStartOrigin = nil }
-                )
+                .animation(.easeInOut(duration: 0.1), value: isSelected)
+                .animation(.easeInOut(duration: 0.08), value: isHovered)
+                .gesture(bodyDragGesture)
                 .cursor(.openHand)
 
-            // Size label
-            Text(String(format: "%.0f%% × %.0f%%", frame.width * 100, frame.height * 100))
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                .foregroundColor(.white.opacity(0.9))
-                .shadow(color: .black.opacity(0.4), radius: 1, x: 0, y: 1)
-                .padding(.top, 6)
-                .padding(.leading, 8)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .allowsHitTesting(false)
+            // Label
+            labelBlock
 
-            // Action buttons (selected only)
-            if isSelected {
-                VStack {
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Spacer()
-                        actionButton("⇔") { onSplitH() }
-                        actionButton("⇕") { onSplitV() }
-                        actionButton("✕", color: .red.opacity(0.8)) { onDelete() }
-                    }
-                    .padding(.bottom, 6)
-                    .padding(.trailing, 6)
-                }
-                .allowsHitTesting(true)
-            }
-
-            // Right edge drag handle
-            HStack {
-                Spacer()
-                Color.white.opacity(isSelected ? 0.4 : 0)
-                    .frame(width: 6)
-                    .gesture(
-                        DragGesture()
-                            .onChanged { v in
-                                let newW = max(0.05, Double(pixelW + v.translation.width) / Double(canvasSize.width))
-                                zone.frame = CodableRect(x: frame.minX, y: frame.minY,
-                                    width: min(newW, 1.0 - frame.minX), height: frame.height)
-                            }
-                    )
-                    .cursor(.resizeLeftRight)
-            }
-
-            // Bottom edge drag handle
-            VStack {
-                Spacer()
-                Color.white.opacity(isSelected ? 0.4 : 0)
-                    .frame(height: 6)
-                    .gesture(
-                        DragGesture()
-                            .onChanged { v in
-                                let newH = max(0.05, Double(pixelH + v.translation.height) / Double(canvasSize.height))
-                                zone.frame = CodableRect(x: frame.minX, y: frame.minY,
-                                    width: frame.width, height: min(newH, 1.0 - frame.minY))
-                            }
-                    )
-                    .cursor(.resizeUpDown)
-            }
+            // Action bar (selected only)
+            if isSelected { actionBar }
         }
-        .frame(width: pixelW, height: pixelH)
-        .offset(x: pixelX + 1, y: pixelY + 1)
+        .frame(width: pw, height: ph)
+        .offset(x: px, y: py)
+        // Use Rectangle for hit-testing so corners don't let clicks slip through
         .contentShape(Rectangle())
         .onTapGesture { isSelected ? onDeselect() : onSelect() }
+        .onHover { h in
+            isHovered = h
+            onHoverChange?(h)
+        }
+    }
+
+    // MARK: - Label
+
+    private var zoneIndex: Int {
+        (allZones.firstIndex(where: { $0.id == zone.id }) ?? 0) + 1
+    }
+
+    private var labelBlock: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Zone \(zoneIndex)")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundColor(.white.opacity(0.9))
+            Text(String(format: "%.0f × %.0f%%", f.width * 100, f.height * 100))
+                .font(.system(size: 9, weight: .medium, design: .monospaced))
+                .foregroundColor(.white.opacity(0.55))
+        }
+        .shadow(color: .black.opacity(0.55), radius: 2, x: 0, y: 1)
+        .padding(.top, 10).padding(.leading, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .allowsHitTesting(false)
+    }
+
+    // MARK: - Action Bar
+
+    private var actionBar: some View {
+        VStack(spacing: 0) {
+            Spacer()
+            HStack(spacing: 5) {
+                Spacer()
+                iconBtn("rectangle.split.2x1", tip: "縦分割") { onSplitH() }
+                iconBtn("rectangle.split.1x2", tip: "横分割") { onSplitV() }
+                Color.white.opacity(0.3).frame(width: 1, height: 16)
+                iconBtn("trash", tip: "削除", red: true) { onDelete() }
+            }
+            .padding(.horizontal, 8).padding(.vertical, 6)
+            .background(.ultraThinMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .padding(.bottom, 8).padding(.trailing, 8)
+        }
+        .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .bottomTrailing)))
+        .animation(.spring(response: 0.2, dampingFraction: 0.75), value: isSelected)
     }
 
     @ViewBuilder
-    private func actionButton(_ label: String, color: Color = .white.opacity(0.25), action: @escaping () -> Void) -> some View {
+    private func iconBtn(_ icon: String, tip: String, red: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(label)
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundColor(.white)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 3)
-                .background(color)
-                .clipShape(RoundedRectangle(cornerRadius: 4))
+            Image(systemName: icon)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(red ? .red : .white)
+                .frame(width: 26, height: 26)
+                .background(red ? Color.red.opacity(0.18) : Color.white.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).help(tip)
     }
+
+    // MARK: - Body Drag (move zone)
+
+    private var bodyDragGesture: some Gesture {
+        DragGesture(minimumDistance: 4)
+            .onChanged { v in
+                if bodyOrigin == nil {
+                    bodyOrigin = CGPoint(x: f.minX, y: f.minY)
+                    if !isSelected { onSelect() }
+                }
+                guard let o = bodyOrigin else { return }
+                
+                let isShift = NSEvent.modifierFlags.contains(.shift)
+                let fineSnap = isShift ? 0.005 : 0.01
+                
+                var nx = o.x + Double(v.translation.width)  / Double(canvasSize.width)
+                var ny = o.y + Double(v.translation.height) / Double(canvasSize.height)
+                nx = clamp((nx / fineSnap).rounded() * fineSnap, 0, 1 - f.width)
+                ny = clamp((ny / fineSnap).rounded() * fineSnap, 0, 1 - f.height)
+                
+                zone.frame = CodableRect(x: nx, y: ny, width: f.width, height: f.height)
+            }
+            .onEnded { _ in bodyOrigin = nil; onCommit?() }
+    }
+
+    private func snap(_ v: Double)  -> Double { (v / 0.01).rounded() * 0.01 }
+    private func clamp(_ v: Double, _ lo: Double, _ hi: Double) -> Double { max(lo, min(hi, v)) }
 }
 
 // MARK: - Cursor helper
 
 extension View {
     func cursor(_ cursor: NSCursor) -> some View {
-        self.onHover { inside in
-            if inside { cursor.push() } else { NSCursor.pop() }
-        }
+        self.onHover { if $0 { cursor.push() } else { NSCursor.pop() } }
     }
 }
+
+// (ZoneSharedEdge is defined at the top of this file)
