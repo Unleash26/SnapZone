@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         EventTapManager.shared.start()
         startPermissionRetryIfNeeded()
         checkFirstLaunch()
+        // Bug1: SMAppService を UserDefaults の初期値と同期する
+        syncLoginItem()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -38,7 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         if let button = statusItem?.button {
-            button.image = NSImage(systemSymbolName: "rectangle.3.group", accessibilityDescription: "SnapZone")
+            button.image = NSImage(systemSymbolName: "rectangle.3.group", accessibilityDescription: "SnapLayout")
             button.action = #selector(togglePopover)
             button.target = self
         }
@@ -117,6 +119,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.permissionRetryTimer?.invalidate()
                 self.permissionRetryTimer = nil
             }
+        }
+    }
+
+    // MARK: - Login Item
+
+    /// UserDefaults に保存済みの launchAtLogin の値を SMAppService に同期する。
+    /// アプリ更新後や初回起動後に状態が乖離するのを防ぐ。
+    private func syncLoginItem() {
+        let shouldLaunch = AppConfig.shared.launchAtLogin
+        do {
+            let service = SMAppService.mainApp
+            let registered = service.status == .enabled
+            if shouldLaunch && !registered {
+                try service.register()
+            } else if !shouldLaunch && registered {
+                try service.unregister()
+            }
+        } catch {
+            print("[SnapZone] syncLoginItem error: \(error.localizedDescription)")
         }
     }
 }

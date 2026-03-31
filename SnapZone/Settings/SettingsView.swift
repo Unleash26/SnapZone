@@ -5,12 +5,14 @@ import ServiceManagement
 struct SettingsView: View {
     @EnvironmentObject var config: AppConfig
     @State private var selectedTab = 0
+    // Minor1: 権限タブをリアルタイムに更新するための状態
+    @State private var isTrusted: Bool = AXIsProcessTrusted()
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            generalTab.tabItem { Label("一般", systemImage: "gear") }.tag(0)
-            overlayTab.tabItem  { Label("表示", systemImage: "rectangle.dashed") }.tag(1)
-            shortcutsTab.tabItem { Label("権限", systemImage: "lock.shield") }.tag(2)
+            generalTab.tabItem { Label("General", systemImage: "gear") }.tag(0)
+            overlayTab.tabItem  { Label("Display", systemImage: "rectangle.dashed") }.tag(1)
+            shortcutsTab.tabItem { Label("Permissions", systemImage: "lock.shield") }.tag(2)
         }
         .padding(20)
         .frame(width: 540, height: 420)
@@ -20,20 +22,20 @@ struct SettingsView: View {
 
     private var generalTab: some View {
         Form {
-            Section("起動") {
-                Toggle("ログイン時に起動", isOn: $config.launchAtLogin)
+            Section("Launch") {
+                Toggle("Launch at Login", isOn: $config.launchAtLogin)
                     .onChange(of: config.launchAtLogin) { _ in applyLoginItem() }
             }
-            Section("スナップ操作") {
-                Picker("修飾キー", selection: $config.snapModifier) {
+            Section("Snap Behavior") {
+                Picker("Modifier Key", selection: $config.snapModifier) {
                     ForEach(AppConfig.SnapModifier.allCases, id: \.self) { mod in
                         Text(mod.label).tag(mod)
                     }
                 }
                 .pickerStyle(.segmented)
-                Toggle("スナップを有効にする", isOn: $config.snapEnabled)
+                Toggle("Enable Snapping", isOn: $config.snapEnabled)
             }
-            Section("ゾーン間隔") {
+            Section("Zone Spacing") {
                 HStack {
                     Slider(value: Binding(
                         get: { Double(config.zonePadding) },
@@ -52,16 +54,16 @@ struct SettingsView: View {
 
     private var overlayTab: some View {
         Form {
-            Section("アニメーション") {
-                Picker("速度", selection: $config.animationSpeed) {
+            Section("Animation") {
+                Picker("Speed", selection: $config.animationSpeed) {
                     ForEach(AppConfig.AnimationSpeed.allCases, id: \.self) { s in
                         Text(s.label).tag(s)
                     }
                 }
                 .pickerStyle(.segmented)
             }
-            Section("表示") {
-                Toggle("ゾーン番号を表示", isOn: $config.showZoneNumbers)
+            Section("Display") {
+                Toggle("Show Zone Numbers", isOn: $config.showZoneNumbers)
             }
         }
         .formStyle(.grouped)
@@ -75,28 +77,34 @@ struct SettingsView: View {
             Spacer()
         }
         .padding(.top, 16)
+        // Minor1: タブ表示時と、アプリ復帰時に権限状態を更新
+        .onAppear { isTrusted = AXIsProcessTrusted() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            isTrusted = AXIsProcessTrusted()
+        }
     }
 
     private var accessibilityStatus: some View {
-        let trusted = AXIsProcessTrusted()
-        return GroupBox {
+        // Minor1: AXIsProcessTrusted() を onAppear / 復帰通知で都度チェックして
+        // リアルタイムに反映する
+        GroupBox {
             HStack(spacing: 16) {
-                Image(systemName: trusted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                Image(systemName: isTrusted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                     .font(.system(size: 28))
-                    .foregroundColor(trusted ? .green : .orange)
+                    .foregroundColor(isTrusted ? .green : .orange)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(trusted ? "アクセシビリティ権限あり" : "アクセシビリティ権限が必要")
+                    Text(isTrusted ? "Accessibility Granted" : "Accessibility Permission Required")
                         .font(.headline)
-                    Text(trusted
-                         ? "SnapZoneはウィンドウを制御できます。"
-                         : "ウィンドウを制御するには権限が必要です。")
+                    Text(isTrusted
+                         ? "SnapLayout can control your windows."
+                         : "Permission is required to control windows.")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                 }
                 Spacer()
-                if !trusted {
-                    Button("設定を開く") {
+                if !isTrusted {
+                    Button("Open Settings") {
                         NSWorkspace.shared.open(
                             URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
                         )
@@ -106,7 +114,7 @@ struct SettingsView: View {
             }
             .padding(8)
         } label: {
-            Text("アクセシビリティ権限")
+            Text("Accessibility")
                 .font(.headline)
         }
         .padding(.horizontal)

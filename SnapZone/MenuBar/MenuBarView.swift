@@ -29,13 +29,13 @@ struct MenuBarView: View {
             Image(systemName: "rectangle.3.group")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(.accentColor)
-            Text("SnapZone")
+            Text("SnapLayout")
                 .font(.system(size: 14, weight: .semibold))
             Spacer()
             Toggle("", isOn: $appConfig.snapEnabled)
                 .toggleStyle(.switch)
                 .scaleEffect(0.75)
-                .help(appConfig.snapEnabled ? "スナップON" : "スナップOFF")
+                .help(appConfig.snapEnabled ? "Snap ON" : "Snap OFF")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -69,7 +69,7 @@ struct MenuBarView: View {
     private var footer: some View {
         HStack(spacing: 0) {
             Button(action: onOpenEditor) {
-                Label("ゾーンエディタ", systemImage: "grid")
+                Label("Zone Editor", systemImage: "grid")
                     .font(.system(size: 12))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
@@ -85,7 +85,7 @@ struct MenuBarView: View {
                     .frame(width: 40, height: 40)
             }
             .buttonStyle(.plain)
-            .help("設定")
+            .help("Settings")
         }
     }
 }
@@ -108,7 +108,7 @@ struct LayoutRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(layout.name)
                     .font(.system(size: 13, weight: isActive ? .semibold : .regular))
-                Text("\(layout.zones.count) ゾーン")
+                Text("\(layout.zones.count) zones")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
             }

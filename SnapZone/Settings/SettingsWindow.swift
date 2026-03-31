@@ -8,7 +8,7 @@ final class SettingsWindowController: NSWindowController {
             styleMask: [.titled, .closable],
             backing: .buffered, defer: false
         )
-        window.title = "SnapZone 設定"
+        window.title = "SnapLayout Settings"
         window.center()
         window.setFrameAutosaveName("SettingsWindow")
         window.toolbarStyle = .preference

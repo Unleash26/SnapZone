@@ -8,7 +8,7 @@ final class OnboardingWindowController: NSWindowController {
             styleMask: [.titled, .closable],
             backing: .buffered, defer: false
         )
-        window.title = "SnapZoneへようこそ"
+        window.title = "Welcome to SnapLayout"
         window.center()
         window.isMovableByWindowBackground = true
         window.contentView = NSHostingView(rootView: OnboardingView())

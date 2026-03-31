@@ -13,7 +13,8 @@ final class SnapEngine {
     }
 
     /// カーソル座標（スクリーン左上原点）からヒットしたゾーンを返す
-    func hitZone(at screenPoint: CGPoint) -> Zone? {
+    /// Bug3: LayoutStore (メインスレッド専用) へのアクセスを保護するため @MainActor でマーク
+    @MainActor func hitZone(at screenPoint: CGPoint) -> Zone? {
         guard let layout = currentLayout ?? LayoutStore.shared.activeLayout else {
             print("[SnapZone] hitZone: no layout available")
             return nil
@@ -38,7 +39,7 @@ final class SnapEngine {
     }
 
     /// CGEvent 座標（左上原点）のポイントが属するスクリーンを返す
-    private func screenForCGPoint(_ point: CGPoint) -> NSScreen? {
+    @MainActor private func screenForCGPoint(_ point: CGPoint) -> NSScreen? {
         let primaryH = NSScreen.screens.first?.frame.height ?? 0
         for screen in NSScreen.screens {
             let f = screen.frame
@@ -52,13 +53,13 @@ final class SnapEngine {
         return NSScreen.main
     }
 
-    /// スクリーン絶対座標（CGEvent: 左上原点）→ 相対座標（0〜1）に変換
+    /// スクリーン絶対座標（CGEvent: 左上原点）→ 相対座標（0～1）に変換
     ///
     /// - CGEvent の座標はプライマリスクリーン左上を原点とする
     /// - NSScreen.frame は AppKit 座標（プライマリスクリーン左下を原点）
     /// - そのため Y 方向は「プライマリスクリーンの高さ - AppKit の maxY」が
     ///   CGEvent 上でのそのスクリーンの上端になる
-    private func relativePoint(_ point: CGPoint, in screen: NSScreen) -> CGPoint {
+    @MainActor private func relativePoint(_ point: CGPoint, in screen: NSScreen) -> CGPoint {
         // プライマリスクリーン（AppKit 座標の Y=0 基準）の高さ
         let primaryH = NSScreen.screens.first?.frame.height ?? screen.frame.height
         let f = screen.frame

@@ -65,25 +65,32 @@ final class OverlayWindowController: NSWindowController {
 
     private func setupIfNeeded(layout: Layout) {
         guard let screen = targetScreen() else { return }
+        // Bug2: メニューバーを避けるため frame ではなく frame 全体を使う
+        // （オーバーレイは画面全体を覆う必要があるため frame を使う。ウィンドウは ignoresMouseEvents = true なので操作に影鿹なし）
         let screenFrame = screen.frame
 
         if overlayView == nil {
             // 初回のみ生成
             window?.setFrame(screenFrame, display: false)
             let host = OverlayHostingView(rootView: makeOverlayView())
-            // contentView のフレームは window ローカル座標（左下原点, origin = (0,0)）
             host.frame = NSRect(origin: .zero, size: screenFrame.size)
             window?.contentView = host
             overlayView = host
             window?.orderFrontRegardless()
         } else {
-            // スクリーンサイズが変わっていれば更新
+            // Bug2: スクリーンが変わった場合は overlayView を破棄して再構築する
             if window?.frame != screenFrame {
                 window?.setFrame(screenFrame, display: false)
                 overlayView?.frame = NSRect(origin: .zero, size: screenFrame.size)
+                // スクリーン対応：contentView を再生成して正しいスクリーンに絚び付ける
+                let host = OverlayHostingView(rootView: makeOverlayView())
+                host.frame = NSRect(origin: .zero, size: screenFrame.size)
+                window?.contentView = host
+                overlayView = host
+            } else {
+                // レイアウト・ホバー状態だけ差し替え（NSHostingView は使い回す）
+                overlayView?.rootView = makeOverlayView()
             }
-            // レイアウト・ホバー状態だけ差し替え（NSHostingViewは使い回す）
-            overlayView?.rootView = makeOverlayView()
         }
         // hide() の completion で orderOut 済みでも、再表示時に必ず前面化
         window?.orderFrontRegardless()

@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 // MARK: - ZoneEditorView
 
@@ -67,14 +68,14 @@ struct ZoneEditorView: View {
                 }
                 .disabled(!canUndo)
                 .keyboardShortcut("z", modifiers: .command)
-                .help("元に戻す (⌘Z)")
+                .help("Undo (⌘Z)")
 
                 Button(action: redo) {
                     Image(systemName: "arrow.uturn.forward")
                 }
                 .disabled(!canRedo)
                 .keyboardShortcut("z", modifiers: [.command, .shift])
-                .help("やり直す (⌘⇧Z)")
+                .help("Redo (⌘⇧Z)")
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
@@ -89,19 +90,19 @@ struct ZoneEditorView: View {
             .controlSize(.small)
             .disabled(selectedZoneID == nil)
             .keyboardShortcut("d", modifiers: .command)
-            .help("複製 (⌘D)")
+            .help("Duplicate (⌘D)")
 
             Divider().frame(height: 18)
 
             // Hint label
-            Text("キャンバスをドラッグして分割線を引く")
+            Text("Drag on the canvas to draw a split line")
                 .font(.system(size: 11))
                 .foregroundColor(.secondary)
 
             Spacer()
 
             // Snap toggle
-            Label("5%スナップ", systemImage: "grid")
+            Label("Snap to 5%", systemImage: "grid")
                 .font(.system(size: 11))
                 .foregroundColor(.secondary)
         }
@@ -113,7 +114,7 @@ struct ZoneEditorView: View {
 
     private var sidePanel: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("レイアウト")
+            Text("Layouts")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundColor(.secondary)
                 .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
@@ -124,7 +125,7 @@ struct ZoneEditorView: View {
                     Button(action: newLayout) {
                         HStack {
                             Image(systemName: "plus.circle.fill").foregroundColor(.accentColor)
-                            Text("新規作成").font(.system(size: 13))
+                            Text("New Layout").font(.system(size: 13))
                             Spacer()
                         }
                         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -133,14 +134,14 @@ struct ZoneEditorView: View {
                     .buttonStyle(.plain)
                     .padding(.horizontal, 8).padding(.bottom, 4)
 
-                    sectionHeader("テンプレート")
+                    sectionHeader("Templates")
                     ForEach(LayoutTemplates.all) { t in
                         SidePanelRow(layout: t, isActive: false) { applyTemplate(t) }
                     }
 
                     let customs = layoutStore.layouts.filter { !$0.isTemplate }
                     if !customs.isEmpty {
-                        sectionHeader("カスタム")
+                        sectionHeader("Custom")
                         ForEach(customs) { l in
                             SidePanelRow(
                                 layout: l,
@@ -198,7 +199,7 @@ struct ZoneEditorView: View {
 
     private var controlsBar: some View {
         HStack(spacing: 12) {
-            TextField("レイアウト名", text: $editingLayout.name)
+            TextField("Layout Name", text: $editingLayout.name)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 180)
 
@@ -217,15 +218,15 @@ struct ZoneEditorView: View {
             if hasUnsavedChanges {
                 HStack(spacing: 4) {
                     Circle().fill(Color.orange).frame(width: 7, height: 7)
-                    Text("未保存").font(.system(size: 11)).foregroundColor(.secondary)
+                    Text("Unsaved").font(.system(size: 11)).foregroundColor(.secondary)
                 }
                 .transition(.opacity.combined(with: .scale))
             }
 
-            Button("テスト") { testOverlay() }
+            Button("Test") { testOverlay() }
                 .buttonStyle(.bordered)
 
-            Button("保存 & 適用") { saveAndActivate() }
+            Button("Save & Apply") { saveAndActivate() }
                 .buttonStyle(.borderedProminent)
                 .disabled(!hasUnsavedChanges)
         }
@@ -276,6 +277,9 @@ struct ZoneEditorView: View {
 
     @discardableResult
     private func handleKeyDown(_ event: NSEvent) -> NSEvent? {
+        // Never hijack key events while the user is editing text fields.
+        if isTextInputActive() { return event }
+
         let shift = event.modifierFlags.contains(.shift)
         let step: Double = shift ? 0.05 : 0.01
         switch event.keyCode {
@@ -296,7 +300,9 @@ struct ZoneEditorView: View {
         let f = editingLayout.zones[idx].frame.cgRect
         let nx = max(0, min(1 - f.width,  f.minX + dx))
         let ny = max(0, min(1 - f.height, f.minY + dy))
-        editingLayout.zones[idx].frame = CodableRect(x: nx, y: ny, width: f.width, height: f.height)
+        let candidate = CGRect(x: nx, y: ny, width: f.width, height: f.height)
+        guard !editingLayout.overlapsAnyZone(candidate, excluding: id) else { return }
+        editingLayout.zones[idx].frame = CodableRect(candidate)
         pushHistory()
     }
 
@@ -350,10 +356,26 @@ struct ZoneEditorView: View {
             if adj && area > bestArea { bestArea = area; bestIdx = i }
         }
         if let idx = bestIdx {
-            let o = editingLayout.zones[idx].frame.cgRect
-            editingLayout.zones[idx].frame = CodableRect(o.union(r))
+            let merged = editingLayout.zones[idx].frame.cgRect.union(r)
+            var tempZones = editingLayout.zones
+            tempZones[idx].frame = CodableRect(merged)
+            tempZones.removeAll { $0.id == id }
+            let hasOverlap = tempZones.enumerated().contains { (i, a) in
+                tempZones.enumerated().contains { (j, b) in
+                    guard i < j else { return false }
+                    let ai = a.frame.cgRect.insetBy(dx: 0.001, dy: 0.001)
+                    let bi = b.frame.cgRect.insetBy(dx: 0.001, dy: 0.001)
+                    return ai.intersects(bi)
+                }
+            }
+            if !hasOverlap {
+                editingLayout.zones = tempZones
+            } else {
+                editingLayout.zones.removeAll { $0.id == id }
+            }
+        } else {
+            editingLayout.zones.removeAll { $0.id == id }
         }
-        editingLayout.zones.removeAll { $0.id == id }
         selectedZoneID = nil
         pushHistory()
     }
@@ -364,15 +386,46 @@ struct ZoneEditorView: View {
         var copy = zone
         copy.id = UUID()
         let f = zone.frame.cgRect
-        copy.frame = CodableRect(
-            x: min(1 - f.width,  f.minX + 0.05),
-            y: min(1 - f.height, f.minY + 0.05),
-            width: f.width, height: f.height
-        )
+
+        // Minor2: まず論理的な隣接位置を優先候補として試し、
+        // それが無理なら 5% グリッドで全探索（最大 20×20 = 400 候補）
+        let priorityCandidates: [CGRect] = [
+            CGRect(x: min(1 - f.width, f.maxX), y: f.minY,              width: f.width, height: f.height), // 右
+            CGRect(x: f.minX,                   y: min(1 - f.height, f.maxY), width: f.width, height: f.height), // 下
+            CGRect(x: max(0, f.minX - f.width), y: f.minY,              width: f.width, height: f.height), // 左
+            CGRect(x: f.minX,                   y: max(0, f.minY - f.height), width: f.width, height: f.height), // 上
+        ]
+
+        var placedFrame: CGRect? = priorityCandidates.first {
+            !editingLayout.overlapsAnyZone($0, excluding: copy.id)
+        }
+
+        if placedFrame == nil {
+            let step = 0.05
+            outer: for dy in stride(from: 0.0, through: 1.0, by: step) {
+                for dx in stride(from: 0.0, through: 1.0, by: step) {
+                    let nx = min(1 - f.width,  f.minX + dx)
+                    let ny = min(1 - f.height, f.minY + dy)
+                    let candidate = CGRect(x: nx, y: ny, width: f.width, height: f.height)
+                    if !editingLayout.overlapsAnyZone(candidate, excluding: copy.id) {
+                        placedFrame = candidate
+                        break outer
+                    }
+                }
+            }
+        }
+        guard let placedFrame else { return }
+
+        copy.frame = CodableRect(placedFrame)
         copy.colorIndex = (zone.colorIndex + 1) % 8
         editingLayout.zones.append(copy)
         selectedZoneID = copy.id
         pushHistory()
+    }
+
+    private func isTextInputActive() -> Bool {
+        guard let responder = NSApp.keyWindow?.firstResponder else { return false }
+        return responder is NSTextView || responder is NSTextField
     }
 
     // MARK: - Store sync
@@ -462,7 +515,7 @@ struct SidePanelRow: View {
                         Image(systemName: "trash")
                             .font(.system(size: 11)).foregroundColor(.red.opacity(0.75))
                     }
-                    .buttonStyle(.plain).help("削除")
+                    .buttonStyle(.plain).help("Delete")
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
                 }
             }

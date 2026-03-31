@@ -17,7 +17,7 @@ final class AppConfig: ObservableObject {
     enum AnimationSpeed: String, CaseIterable {
         case fast, standard, rich
         var label: String {
-            switch self { case .fast: return "高速"; case .standard: return "標準"; case .rich: return "リッチ" }
+            switch self { case .fast: return "Fast"; case .standard: return "Standard"; case .rich: return "Rich" }
         }
         var fadeIn: Double  { switch self { case .fast: return 0.04; case .standard: return 0.08; case .rich: return 0.15 } }
         var fadeOut: Double { switch self { case .fast: return 0.03; case .standard: return 0.06; case .rich: return 0.10 } }

@@ -7,7 +7,7 @@ struct OnboardingView: View {
     @State private var selectedTemplateIdx = 0
     @State private var checkTimer: Timer? = nil
 
-    private let steps = ["ようこそ", "権限設定", "レイアウト選択", "使い方"]
+    private let steps = ["Welcome", "Permissions", "Choose Layout", "How to Use"]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -69,9 +69,9 @@ struct OnboardingView: View {
                 .font(.system(size: 64, weight: .light))
                 .foregroundStyle(.linearGradient(colors: [.accentColor, .purple], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .padding(.top, 16)
-            Text("SnapZoneへようこそ")
+            Text("Welcome to SnapLayout")
                 .font(.system(size: 28, weight: .bold))
-            Text("Shift + ドラッグで、カスタムゾーンにウィンドウをスナップ。\nFancyZonesの操作感を、macOSのデザインで。")
+            Text("Hold Shift and drag a window into a custom zone.\nFancyZones-style workflow, built for macOS.")
                 .font(.system(size: 15))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -87,17 +87,17 @@ struct OnboardingView: View {
                 .font(.system(size: 52))
                 .foregroundColor(accessibilityGranted ? .green : .orange)
                 .padding(.top, 16)
-            Text(accessibilityGranted ? "権限が付与されました！" : "アクセシビリティ権限が必要です")
+            Text(accessibilityGranted ? "Permission Granted!" : "Accessibility Permission Required")
                 .font(.system(size: 22, weight: .bold))
             Text(accessibilityGranted
-                 ? "SnapZoneはウィンドウを制御する準備ができました。"
-                 : "ウィンドウの位置・サイズを制御するために\nシステム環境設定でアクセシビリティを許可してください。")
+                 ? "SnapLayout is ready to control your windows."
+                 : "To move and resize windows,\nplease grant Accessibility access in System Settings.")
                 .font(.system(size: 14))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 380)
             if !accessibilityGranted {
-                Button("システム環境設定を開く") {
+                Button("Open System Settings") {
                     NSWorkspace.shared.open(
                         URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
                     )
@@ -120,11 +120,11 @@ struct OnboardingView: View {
 
     private var stepTemplate: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("レイアウトを選択")
+            Text("Choose a Layout")
                 .font(.system(size: 22, weight: .bold))
                 .padding(.top, 16)
                 .padding(.horizontal, 24)
-            Text("後からゾーンエディタで自由にカスタマイズできます。")
+            Text("You can customize it freely in the Zone Editor later.")
                 .font(.system(size: 14))
                 .foregroundColor(.secondary)
                 .padding(.horizontal, 24)
@@ -158,12 +158,12 @@ struct OnboardingView: View {
                 .font(.system(size: 52, weight: .light))
                 .foregroundColor(.accentColor)
                 .padding(.top, 16)
-            Text("準備完了！")
+            Text("You're all set!")
                 .font(.system(size: 26, weight: .bold))
             VStack(alignment: .leading, spacing: 12) {
-                usageRow(icon: "keyboard", text: "⇧ Shift を押しながらウィンドウをドラッグ")
-                usageRow(icon: "rectangle.dashed", text: "ゾーンがハイライト表示されます")
-                usageRow(icon: "hand.point.up.left", text: "離すとウィンドウがスナップ！")
+                usageRow(icon: "keyboard", text: "Hold ⇧ Shift and drag a window")
+                usageRow(icon: "rectangle.dashed", text: "Zones light up to guide you")
+                usageRow(icon: "hand.point.up.left", text: "Release to snap the window!")
             }
             .frame(maxWidth: 360)
             Spacer()
@@ -186,16 +186,16 @@ struct OnboardingView: View {
     private var navButtons: some View {
         HStack {
             if step > 0 {
-                Button("戻る") { step -= 1 }
+                Button("Back") { step -= 1 }
                     .buttonStyle(.bordered)
             }
             Spacer()
             if step == steps.count - 1 {
-                Button("始める！") { finish() }
+                Button("Get Started!") { finish() }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
             } else {
-                Button("次へ →") { advance() }
+                Button("Next →") { advance() }
                     .buttonStyle(.borderedProminent)
                     .disabled(step == 1 && !accessibilityGranted)
             }
@@ -220,7 +220,7 @@ struct OnboardingView: View {
 
         // Close window
         NSApplication.shared.windows
-            .first { $0.title == "SnapZoneへようこそ" }?
+            .first { $0.title == "Welcome to SnapLayout" }?
             .close()
     }
 }

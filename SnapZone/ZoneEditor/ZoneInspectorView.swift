@@ -48,7 +48,7 @@ struct ZoneInspectorView: View {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(.secondary)
-                Text("インスペクタ")
+                Text("Inspector")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(.secondary)
                 Spacer()
@@ -75,7 +75,7 @@ struct ZoneInspectorView: View {
             Image(systemName: "cursorarrow.click")
                 .font(.system(size: 28))
                 .foregroundColor(.secondary.opacity(0.5))
-            Text("ゾーンを選択")
+            Text("Select a Zone")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary.opacity(0.6))
             Spacer()
@@ -87,28 +87,36 @@ struct ZoneInspectorView: View {
 
     private func positionSection(idx: Int) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("位置 / サイズ", icon: "rectangle.and.pencil.and.ellipsis")
+            sectionLabel("Position / Size", icon: "rectangle.and.pencil.and.ellipsis")
 
             let f = layout.zones[idx].frame.cgRect
 
             inspRow(label: "X", value: f.minX) { v in
                 let clamped = max(0, min(1 - f.width, v))
-                layout.zones[idx].frame = CodableRect(x: clamped, y: f.minY, width: f.width, height: f.height)
+                let candidate = CGRect(x: clamped, y: f.minY, width: f.width, height: f.height)
+                guard !layout.overlapsAnyZone(candidate, excluding: layout.zones[idx].id) else { return }
+                layout.zones[idx].frame = CodableRect(candidate)
                 onCommit?()
             }
             inspRow(label: "Y", value: f.minY) { v in
                 let clamped = max(0, min(1 - f.height, v))
-                layout.zones[idx].frame = CodableRect(x: f.minX, y: clamped, width: f.width, height: f.height)
+                let candidate = CGRect(x: f.minX, y: clamped, width: f.width, height: f.height)
+                guard !layout.overlapsAnyZone(candidate, excluding: layout.zones[idx].id) else { return }
+                layout.zones[idx].frame = CodableRect(candidate)
                 onCommit?()
             }
             inspRow(label: "W", value: f.width) { v in
                 let clamped = max(0.05, min(1 - f.minX, v))
-                layout.zones[idx].frame = CodableRect(x: f.minX, y: f.minY, width: clamped, height: f.height)
+                let candidate = CGRect(x: f.minX, y: f.minY, width: clamped, height: f.height)
+                guard !layout.overlapsAnyZone(candidate, excluding: layout.zones[idx].id) else { return }
+                layout.zones[idx].frame = CodableRect(candidate)
                 onCommit?()
             }
             inspRow(label: "H", value: f.height) { v in
                 let clamped = max(0.05, min(1 - f.minY, v))
-                layout.zones[idx].frame = CodableRect(x: f.minX, y: f.minY, width: f.width, height: clamped)
+                let candidate = CGRect(x: f.minX, y: f.minY, width: f.width, height: clamped)
+                guard !layout.overlapsAnyZone(candidate, excluding: layout.zones[idx].id) else { return }
+                layout.zones[idx].frame = CodableRect(candidate)
                 onCommit?()
             }
         }
@@ -142,7 +150,7 @@ struct ZoneInspectorView: View {
 
     private func colorSection(idx: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionLabel("カラー", icon: "paintpalette")
+            sectionLabel("Color", icon: "paintpalette")
 
             let cols = CodableColor.zoneColors
             let current = layout.zones[idx].colorIndex
@@ -177,24 +185,24 @@ struct ZoneInspectorView: View {
 
     private var actionSection: some View {
         VStack(spacing: 7) {
-            sectionLabel("操作", icon: "square.grid.2x2")
+            sectionLabel("Actions", icon: "square.grid.2x2")
 
             Button(action: onSplitH) {
-                Label("縦に分割（左右）", systemImage: "rectangle.split.2x1")
+                Label("Split Vertically", systemImage: "rectangle.split.2x1")
                     .font(.system(size: 12))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.bordered)
 
             Button(action: onSplitV) {
-                Label("横に分割（上下）", systemImage: "rectangle.split.1x2")
+                Label("Split Horizontally", systemImage: "rectangle.split.1x2")
                     .font(.system(size: 12))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.bordered)
 
             Button(action: onDelete) {
-                Label("ゾーンを削除", systemImage: "trash")
+                Label("Delete Zone", systemImage: "trash")
                     .font(.system(size: 12))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -48,7 +48,9 @@ final class EventTapManager {
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
-            options: .defaultTap,
+            // We only observe events and never mutate/suppress them.
+            // Using listenOnly avoids globally blocking user input even if callbacks stall.
+            options: .listenOnly,
             eventsOfInterest: mask,
             callback: { proxy, type, event, userInfo -> Unmanaged<CGEvent>? in
                 guard let ptr = userInfo else { return Unmanaged.passUnretained(event) }
@@ -89,6 +91,16 @@ final class EventTapManager {
 
     private func handle(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) {
         guard AppConfig.shared.snapEnabled else { return }
+        // If accessibility permission is revoked while running, immediately stop using AX-dependent flow.
+        // This keeps the app from repeatedly running expensive failing AX calls on every input event.
+        guard AXIsProcessTrusted() else {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.endSnap()
+                self.stop()
+            }
+            return
+        }
         lastEventTapTime = CFAbsoluteTimeGetCurrent()
 
         switch type {
@@ -154,7 +166,7 @@ final class EventTapManager {
             dispatchMain { [weak self] in
                 guard let self else { return }
                 if wasDragging && wasShiftDown {
-                    self.commitSnap(at: point)
+                    Task { @MainActor [weak self] in self?.commitSnap(at: point) }
                 } else {
                     self.endSnap()
                 }
@@ -173,7 +185,7 @@ final class EventTapManager {
         OverlayWindowController.shared.hide()
     }
 
-    private func commitSnap(at point: CGPoint) {
+    @MainActor private func commitSnap(at point: CGPoint) {
         defer { endSnap() }
         let winRef = draggedWindowRef ?? WindowMover.shared.windowElement(at: point)
         guard let winRef,
@@ -271,7 +283,7 @@ final class EventTapManager {
             let wasDragging = isDragging
             let wasShiftDown = isShiftDown
             if wasDragging && wasShiftDown {
-                commitSnap(at: point)
+                Task { @MainActor [weak self] in self?.commitSnap(at: point) }
             } else {
                 endSnap()
             }

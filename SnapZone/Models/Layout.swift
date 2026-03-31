@@ -72,3 +72,18 @@ struct Layout: Codable, Identifiable, Equatable {
     var isTemplate: Bool = false
 }
 
+extension Layout {
+    /// True when `candidate` overlaps any zone except `excluding`.
+    /// Edge-to-edge contact is allowed; only area overlap is blocked.
+    func overlapsAnyZone(_ candidate: CGRect, excluding: UUID, epsilon: CGFloat = 0.0005) -> Bool {
+        let c = candidate.standardized
+        guard c.width > 0, c.height > 0 else { return true }
+        let cInner = c.insetBy(dx: epsilon, dy: epsilon)
+
+        for zone in zones where zone.id != excluding {
+            let other = zone.frame.cgRect.standardized.insetBy(dx: epsilon, dy: epsilon)
+            if cInner.intersects(other) { return true }
+        }
+        return false
+    }
+}

@@ -6,12 +6,36 @@ options:
   createIntermediateGroups: true
   groupSortPosition: top
 
+configs:
+  Debug: debug
+  Release: release
+  LocalDev: release   # ローカル常駐用: Sandbox なし・ad-hoc署名
+
 settings:
   base:
     SWIFT_VERSION: "5.9"
     MACOSX_DEPLOYMENT_TARGET: "13.0"
     DEVELOPMENT_TEAM: ""
-    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_STYLE: Manual
+
+schemes:
+  SnapZone:
+    build:
+      targets:
+        SnapZone: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
+  SnapZone-LocalDev:
+    build:
+      targets:
+        SnapZone: all
+    run:
+      config: LocalDev
+    archive:
+      config: LocalDev
 
 targets:
   SnapZone:
@@ -24,6 +48,7 @@ targets:
           - "**/.DS_Store"
           - "Info.plist"
           - "Resources/SnapZone.entitlements"
+          - "Resources/SnapZone-LocalDev.entitlements"
     resources:
       - SnapZone/Resources/Assets.xcassets
     settings:
@@ -32,8 +57,16 @@ targets:
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         INFOPLIST_FILE: SnapZone/Info.plist
-        CODE_SIGN_ENTITLEMENTS: SnapZone/Resources/SnapZone.entitlements
-        ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: SnapZone/Resources/SnapZone-LocalDev.entitlements
+          ENABLE_APP_SANDBOX: NO
+        Release:
+          CODE_SIGN_ENTITLEMENTS: SnapZone/Resources/SnapZone.entitlements
+        LocalDev:
+          CODE_SIGN_ENTITLEMENTS: SnapZone/Resources/SnapZone-LocalDev.entitlements
+          ENABLE_APP_SANDBOX: NO

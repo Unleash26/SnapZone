@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapZone — Store Asset Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.08);
+    --accent: #00c8ff;
+    --accent2: #7b5fff;
+    --text: #f0f0ff;
+    --text-dim: rgba(240,240,255,0.5);
+    --danger: #ff4d6a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(20px);
+    position: sticky; top: 0; z-index: 100;
+    flex-shrink: 0;
+  }
+  .logo { width: 32px; height: 32px; background: linear-gradient(135deg,var(--accent),var(--accent2)); border-radius: 8px; display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 16px rgba(0,200,255,0.3); }
+  header h1 { font-size: 15px; font-weight: 700; }
+  header h1 span { font-size: 12px; color: var(--text-dim); font-weight: 400; margin-left: 6px; }
+  .export-all-btn { margin-left: auto; padding: 8px 18px; background: linear-gradient(135deg,var(--accent),var(--accent2)); border: none; border-radius: 8px; color:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; box-shadow:0 0 14px rgba(0,200,255,0.2); }
+  .export-all-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,200,255,0.4); }
+
+  /* ── Layout ── */
+  .main { display:flex; flex:1; overflow:hidden; min-height: 0; }
+
+  /* ── Sidebar ── */
+  .sidebar { width: 272px; min-width: 272px; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; padding: 16px 14px; display:flex; flex-direction:column; gap:20px; }
+  .section-label { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; }
+  .slide-list { display:flex; flex-direction:column; gap:5px; }
+  .slide-item { display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:8px; cursor:pointer; border: 1px solid transparent; transition:all 0.15s; font-size:12px; }
+  .slide-item:hover { background:var(--surface2); border-color:var(--border); }
+  .slide-item.active { background:rgba(0,200,255,0.08); border-color:rgba(0,200,255,0.3); color:var(--accent); }
+  .slide-num { width:20px;height:20px;background:var(--surface2);border-radius:4px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--text-dim);flex-shrink:0; }
+  .slide-item.active .slide-num { background:var(--accent); color:#000; }
+  .ctrl-group { display:flex; flex-direction:column; gap:10px; }
+  .ctrl-label { font-size:11px; font-weight:600; color:var(--text-dim); margin-bottom:3px; display:block; }
+  input[type="text"], textarea, select { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:7px; color:var(--text); font-size:12px; font-family:inherit; padding:8px 10px; outline:none; transition:border-color 0.15s; resize:vertical; }
+  input[type="text"]:focus, textarea:focus, select:focus { border-color:var(--accent); }
+  textarea { min-height:60px; }
+  .btn-small { padding:6px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:11px; font-weight:500; cursor:pointer; transition:all 0.15s; white-space:nowrap; }
+  .btn-small:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .add-slide-btn { width:100%; padding:9px; background:transparent; border:1px dashed rgba(255,255,255,0.12); border-radius:7px; color:var(--text-dim); font-size:11px; cursor:pointer; transition:all 0.15s; }
+  .add-slide-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+  /* ── Image Drop Zone ── */
+  .drop-zone {
+    border: 2px dashed rgba(0,200,255,0.3);
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(0,200,255,0.03);
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.drag-over { border-color: var(--accent); background: rgba(0,200,255,0.08); }
+  .drop-zone input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+  .drop-zone-icon { font-size: 24px; margin-bottom: 6px; }
+  .drop-zone-text { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+  .drop-zone-text strong { color: var(--accent); display:block; font-size:12px; margin-bottom:2px; }
+  .drop-zone.has-image { border-color: rgba(0,230,118,0.5); background: rgba(0,230,118,0.05); }
+  .drop-zone.has-image .drop-zone-icon::after { content: ' ✓'; font-size:14px; }
+
+  .img-controls { display:flex; flex-direction:column; gap:8px; }
+  .img-ctrl-row { display:flex; align-items:center; gap:8px; }
+  .img-ctrl-row label { font-size:11px; color:var(--text-dim); white-space:nowrap; min-width:52px; }
+  input[type="range"] { flex:1; accent-color:var(--accent); height:4px; }
+  .range-val { font-size:11px; color:var(--accent); min-width:36px; text-align:right; }
+
+  /* ── Canvas Area ── */
+  .canvas-area { flex:1; overflow:auto; padding:24px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .size-tabs { display:flex; gap:6px; background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:4px; }
+  .size-tab { padding:5px 14px; border-radius:6px; font-size:11px; font-weight:500; cursor:pointer; color:var(--text-dim); transition:all 0.15s; border:none; background:none; }
+  .size-tab.active { background:var(--accent); color:#000; font-weight:700; }
+  .canvas-wrapper { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .canvas-note { font-size:11px; color:var(--text-dim); }
+  canvas#previewCanvas { border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06); display:block; }
+  .export-btn { padding:10px 28px; background:linear-gradient(135deg,var(--accent2),var(--accent)); border:none; border-radius:8px; color:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; box-shadow:0 4px 16px rgba(123,95,255,0.3); }
+  .export-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(123,95,255,0.5); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🔳</div>
+  <h1>SnapZone <span>Store Asset Creator</span></h1>
+  <button class="export-all-btn" onclick="exportAll()">⬇ Export All Slides</button>
+</header>
+
+<div class="main">
+  <!-- Sidebar -->
+  <div class="sidebar">
+
+    <!-- Slides -->
+    <div>
+      <div class="section-label">Slides</div>
+      <div class="slide-list" id="slideList"></div>
+      <button class="add-slide-btn" onclick="addSlide()" style="margin-top:6px">+ Add Slide</button>
+    </div>
+
+    <!-- Content -->
+    <div class="ctrl-group">
+      <div class="section-label">Content</div>
+      <div>
+        <label class="ctrl-label">Headline</label>
+        <input type="text" id="inputHeadline" oninput="updateSlide()" placeholder="Snap Windows Instantly">
+      </div>
+      <div>
+        <label class="ctrl-label">Subheadline</label>
+        <textarea id="inputSub" oninput="updateSlide()" placeholder="Hold ⇧ and drag to snap"></textarea>
+      </div>
+      <div>
+        <label class="ctrl-label">Badge (optional)</label>
+        <input type="text" id="inputBadge" oninput="updateSlide()" placeholder="100% Native macOS">
+      </div>
+    </div>
+
+    <!-- Real Screenshot -->
+    <div class="ctrl-group">
+      <div class="section-label">📸 Real Screenshot</div>
+
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="imgFileInput" accept="image/*" onchange="handleFileInput(event)">
+        <div class="drop-zone-icon">🖼</div>
+        <div class="drop-zone-text">
+          <strong>ドラッグ or クリックして画像を選択</strong>
+          ⌘⇧4でウィンドウをスクショ<br>して、ここに貼り込んでください
+        </div>
+      </div>
+
+      <div class="img-controls" id="imgControls" style="display:none">
+        <div class="img-ctrl-row">
+          <label>サイズ</label>
+          <input type="range" id="imgScale" min="20" max="100" value="75" oninput="updateImgParam()">
+          <span class="range-val" id="imgScaleVal">75%</span>
+        </div>
+        <div class="img-ctrl-row">
+          <label>縦位置</label>
+          <input type="range" id="imgY" min="0" max="90" value="5" oninput="updateImgParam()">
+          <span class="range-val" id="imgYVal">5%</span>
+        </div>
+        <div class="img-ctrl-row">
+          <label>横位置</label>
+          <input type="range" id="imgX" min="0" max="90" value="50" oninput="updateImgParam()">
+          <span class="range-val" id="imgXVal">50%</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn-small" onclick="toggleWindowFrame()" id="frameBtn">🖥 Windowフレーム ON</button>
+          <button class="btn-small" onclick="clearImage()" style="color:var(--danger);border-color:rgba(255,77,106,0.3)">✕ 削除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Background -->
+    <div class="ctrl-group">
+      <div class="section-label">Background</div>
+      <div>
+        <label class="ctrl-label">Style</label>
+        <select id="bgStyle" onchange="updateSlide()">
+          <option value="gradient1">Dark Electric (Teal → Purple)</option>
+          <option value="gradient2">Midnight (Dark Navy)</option>
+          <option value="gradient3">Aurora (Green → Blue)</option>
+          <option value="gradient4">Cosmic (Purple → Pink)</option>
+          <option value="solid_dark">Solid Dark</option>
+          <option value="solid_light">Solid Light</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Mock (fallback) -->
+    <div class="ctrl-group">
+      <div class="section-label">Mock (画像なし時のデモ)</div>
+      <div>
+        <label class="ctrl-label">Mock Type</label>
+        <select id="mockType" onchange="updateSlide()">
+          <option value="none">なし（テキストのみ）</option>
+          <option value="zone_snap">Zone Snap Demo</option>
+          <option value="menubar">Menu Bar Popover</option>
+          <option value="editor">Zone Editor</option>
+          <option value="templates">Layout Templates</option>
+        </select>
+      </div>
+      <div>
+        <label class="ctrl-label">Text Position</label>
+        <select id="textPos" onchange="updateSlide()">
+          <option value="bottom">Bottom</option>
+          <option value="top">Top</option>
+          <option value="center">Center</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="ctrl-group">
+      <div class="section-label">Actions</div>
+      <div class="btn-row">
+        <button class="btn-small" onclick="exportCurrent()">⬇ Export</button>
+        <button class="btn-small" onclick="copySlide()">⧉ Duplicate</button>
+        <button class="btn-small" onclick="deleteSlide()" style="color:var(--danger);border-color:rgba(255,77,106,0.3)">✕ Delete</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Canvas -->
+  <div class="canvas-area">
+    <div class="size-tabs">
+      <button class="size-tab active" onclick="setSize('mac')" id="tab-mac">Mac (2560×1600)</button>
+      <button class="size-tab" onclick="setSize('mac_small')" id="tab-mac_small">Mac Small (1280×800)</button>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="previewCanvas"></canvas>
+      <div class="canvas-note" id="canvasNote"></div>
+      <button class="export-btn" onclick="exportCurrent()">Export PNG (2560×1600)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// State
+// ══════════════════════════════════════════════════════
+const SIZES = {
+  mac:       { w: 2560, h: 1600 },
+  mac_small: { w: 1280, h:  800 },
+};
+let currentSize = 'mac';
+const SCALE = 0.35;
+
+let slides = [
+  { headline: 'ウィンドウを即スナップ', sub: 'Shiftキーを押しながらドラッグするだけ。\nカスタムゾーンにぴったり配置。', badge: '', bgStyle: 'gradient1', mockType: 'zone_snap', textPos: 'bottom', img: null, imgScale: 75, imgX: 50, imgY: 5, windowFrame: true },
+  { headline: 'ゾーンを自由にカスタマイズ', sub: '二等分・三等分・完全カスタム。\n自分だけのレイアウトを作れる。', badge: '', bgStyle: 'gradient2', mockType: 'editor', textPos: 'bottom', img: null, imgScale: 75, imgX: 50, imgY: 5, windowFrame: true },
+  { headline: 'テンプレートから始める', sub: '内蔵レイアウトを選んで\nすぐに使い始められる。', badge: '', bgStyle: 'gradient3', mockType: 'templates', textPos: 'bottom', img: null, imgScale: 75, imgX: 50, imgY: 5, windowFrame: true },
+  { headline: 'メニューバーから即アクセス', sub: 'レイアウト切り替えも設定も\nメニューバーのアイコンから。', badge: '', bgStyle: 'gradient4', mockType: 'menubar', textPos: 'bottom', img: null, imgScale: 75, imgX: 50, imgY: 5, windowFrame: true },
+  { headline: '高速・軽量・サブスク不要', sub: 'ゼロレイテンシー。買い切り。\n純粋なウィンドウ管理。', badge: '100% ネイティブ macOS', bgStyle: 'gradient1', mockType: 'none', textPos: 'center', img: null, imgScale: 75, imgX: 50, imgY: 5, windowFrame: true },
+];
+let currentSlide = 0;
+
+// ══════════════════════════════════════════════════════
+// Canvas Setup
+// ══════════════════════════════════════════════════════
+const canvas = document.getElementById('previewCanvas');
+const ctx = canvas.getContext('2d');
+
+function setSize(k) {
+  currentSize = k;
+  document.querySelectorAll('.size-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + k).classList.add('active');
+  const btn = document.querySelector('.export-btn');
+  const sz = SIZES[k];
+  btn.textContent = `Export PNG (${sz.w}×${sz.h})`;
+  resizeCanvas(); render();
+}
+
+function resizeCanvas() {
+  const sz = SIZES[currentSize];
+  canvas.width = sz.w; canvas.height = sz.h;
+  canvas.style.width  = (sz.w * SCALE) + 'px';
+  canvas.style.height = (sz.h * SCALE) + 'px';
+  document.getElementById('canvasNote').textContent = `${sz.w}×${sz.h}px · Preview at ${Math.round(SCALE*100)}%`;
+}
+
+// ══════════════════════════════════════════════════════
+// Image Handling
+// ══════════════════════════════════════════════════════
+function handleFileInput(e) {
+  const file = e.target.files[0];
+  if (file) loadImageFile(file);
+}
+
+function loadImageFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      slides[currentSlide].img = img;
+      slides[currentSlide].imgScale = 72;
+      slides[currentSlide].imgX = 50;
+      slides[currentSlide].imgY = 5;
+      updateImgUI();
+      render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateImgUI() {
+  const s = slides[currentSlide];
+  const hasImg = !!s.img;
+  document.getElementById('imgControls').style.display = hasImg ? 'flex' : 'none';
+  const dz = document.getElementById('dropZone');
+  dz.classList.toggle('has-image', hasImg);
+  if (hasImg) {
+    dz.querySelector('.drop-zone-text').innerHTML =
+      `<strong style="color:var(--success,#00e676)">✓ 画像読み込み済み</strong>スライダーで位置・サイズ調整`;
+    document.getElementById('frameBtn').textContent =
+      s.windowFrame ? '🖥 Windowフレーム ON' : '🖥 Windowフレーム OFF';
+  }
+  if (hasImg) {
+    document.getElementById('imgScale').value = s.imgScale;
+    document.getElementById('imgScaleVal').textContent = s.imgScale + '%';
+    document.getElementById('imgY').value = s.imgY;
+    document.getElementById('imgYVal').textContent = s.imgY + '%';
+    document.getElementById('imgX').value = s.imgX;
+    document.getElementById('imgXVal').textContent = s.imgX + '%';
+  }
+}
+
+function updateImgParam() {
+  const s = slides[currentSlide];
+  s.imgScale = parseInt(document.getElementById('imgScale').value);
+  s.imgY     = parseInt(document.getElementById('imgY').value);
+  s.imgX     = parseInt(document.getElementById('imgX').value);
+  document.getElementById('imgScaleVal').textContent = s.imgScale + '%';
+  document.getElementById('imgYVal').textContent = s.imgY + '%';
+  document.getElementById('imgXVal').textContent = s.imgX + '%';
+  render();
+}
+
+function toggleWindowFrame() {
+  const s = slides[currentSlide];
+  s.windowFrame = !s.windowFrame;
+  document.getElementById('frameBtn').textContent =
+    s.windowFrame ? '🖥 Windowフレーム ON' : '🖥 Windowフレーム OFF';
+  render();
+}
+
+function clearImage() {
+  slides[currentSlide].img = null;
+  document.getElementById('imgFileInput').value = '';
+  document.getElementById('imgControls').style.display = 'none';
+  const dz = document.getElementById('dropZone');
+  dz.classList.remove('has-image');
+  dz.querySelector('.drop-zone-text').innerHTML =
+    `<strong>ドラッグ or クリックして画像を選択</strong>⌘⇧4でウィンドウをスクショ<br>して、ここに貼り込んでください`;
+  render();
+}
+
+// Drag & Drop
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) loadImageFile(file);
+});
+
+// ══════════════════════════════════════════════════════
+// Render
+// ══════════════════════════════════════════════════════
+function render() {
+  const s = slides[currentSlide];
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  drawBackground(s.bgStyle, W, H);
+
+  if (s.img) {
+    drawRealScreenshot(s, W, H);
+  } else if (s.mockType !== 'none') {
+    drawMock(s.mockType, s.textPos, W, H);
+  }
+
+  drawText(s, W, H);
+  if (s.badge) drawBadge(s.badge, W, H);
+}
+
+// ── Background ──
+function drawBackground(style, W, H) {
+  let grad;
+  if (style === 'gradient1') {
+    grad = ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,'#050a18'); grad.addColorStop(0.5,'#0d1a2e'); grad.addColorStop(1,'#130d28');
+  } else if (style === 'gradient2') {
+    grad = ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'#070714'); grad.addColorStop(1,'#0e0e24');
+  } else if (style === 'gradient3') {
+    grad = ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,'#071a10'); grad.addColorStop(1,'#0a1028');
+  } else if (style === 'gradient4') {
+    grad = ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,'#160828'); grad.addColorStop(1,'#280818');
+  } else if (style === 'solid_dark') {
+    grad = '#0a0a0f';
+  } else {
+    grad = '#f0f0f8';
+  }
+  ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+
+  // grid + orbs
+  const isDark = !style.includes('light');
+  ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.022)' : 'rgba(0,0,0,0.04)';
+  ctx.lineWidth = 1;
+  for (let x=0;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for (let y=0;y<H;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  if (isDark) {
+    const cs = style==='gradient1'?['rgba(0,200,255,0.12)','rgba(123,95,255,0.10)']
+               :style==='gradient3'?['rgba(0,230,120,0.10)','rgba(0,150,255,0.10)']
+               :style==='gradient4'?['rgba(200,80,255,0.12)','rgba(255,80,150,0.08)']
+               :['rgba(80,120,255,0.10)','rgba(0,200,255,0.08)'];
+    [[0.2,0.3,0.5],[0.75,0.25,0.45]].forEach(([px,py,r],i)=>{
+      const g=ctx.createRadialGradient(W*px,H*py,0,W*px,H*py,W*r);
+      g.addColorStop(0,cs[i]);g.addColorStop(1,'transparent');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    });
+  }
+}
+
+// ── Real Screenshot ──
+function drawRealScreenshot(s, W, H) {
+  const img   = s.img;
+  const scale = s.imgScale / 100;
+
+  // 画像の描画サイズ（幅基準でスケール）
+  const maxW  = W * scale;
+  const maxH  = H * 0.92;
+  const ratio = img.naturalWidth / img.naturalHeight;
+  let dw = maxW, dh = maxW / ratio;
+  if (dh > maxH) { dh = maxH; dw = dh * ratio; }
+
+  // 位置（X: 0〜90 → 中心位置、Y: 0〜90 → top offset）
+  const cx = W * (s.imgX / 100);
+  const cy = H * (s.imgY / 100) + dh / 2;
+  const dx = cx - dw / 2;
+  const dy = cy - dh / 2;
+
+  if (s.windowFrame) {
+    // macOS ウィンドウシャドウ
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    ctx.shadowBlur = dw * 0.06;
+    ctx.shadowOffsetY = dh * 0.04;
+    // フレーム背景
+    roundRect(dx - 2, dy - 28, dw + 4, dh + 32, 12,
+      'rgba(28,28,36,0.97)', null);
+    ctx.restore();
+
+    // タイトルバー
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(dx - 2 + 12, dy - 28);
+    ctx.lineTo(dx - 2 + dw + 4 - 12, dy - 28);
+    ctx.quadraticCurveTo(dx - 2 + dw + 4, dy - 28, dx - 2 + dw + 4, dy - 28 + 12);
+    ctx.lineTo(dx - 2 + dw + 4, dy);
+    ctx.lineTo(dx - 2, dy);
+    ctx.lineTo(dx - 2, dy - 28 + 12);
+    ctx.quadraticCurveTo(dx - 2, dy - 28, dx - 2 + 12, dy - 28);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(40,40,52,0.98)'; ctx.fill();
+    ctx.restore();
+
+    // Traffic lights
+    const tlY = dy - 14;
+    [['#ff5f57',dx+16], ['#febc2e',dx+36], ['#28c841',dx+56]].forEach(([c,x])=>{
+      ctx.beginPath(); ctx.arc(x, tlY, 6, 0, Math.PI*2);
+      ctx.fillStyle = c; ctx.fill();
+    });
+
+    // ウィンドウ境界線
+    ctx.save();
+    roundRect(dx - 2, dy - 28, dw + 4, dh + 32, 12,
+      null, 'rgba(255,255,255,0.10)', 1.5);
+    ctx.restore();
+  }
+
+  // 実際の画像（クリップしてRoundRect内に収める）
+  ctx.save();
+  ctx.beginPath();
+  const clipR = s.windowFrame ? 0 : 10;
+  if (s.windowFrame) {
+    // 画像エリアだけクリップ（タイトルバー下から）
+    ctx.rect(dx, dy, dw, dh);
+  } else {
+    roundRectPath(dx, dy, dw, dh, clipR);
+  }
+  ctx.clip();
+  ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+
+  // フレームなしのシャドウ
+  if (!s.windowFrame) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = dw * 0.04;
+    ctx.shadowOffsetY = dh * 0.025;
+    roundRect(dx, dy, dw, dh, 10, null, 'rgba(255,255,255,0.08)', 1.5);
+    ctx.restore();
+  }
+}
+
+function roundRectPath(x,y,w,h,r) {
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+// ── Helpers ──
+function roundRect(x,y,w,h,r,fill,stroke,strokeW) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+  if (fill){ctx.fillStyle=fill;ctx.fill();}
+  if (stroke){ctx.strokeStyle=stroke;ctx.lineWidth=strokeW||1;ctx.stroke();}
+}
+
+// ── Mock Drawings (fallback) ──
+function drawMock(type, textPos, W, H) {
+  const mh = H * 0.55, my = textPos==='bottom'?H*0.06:H*0.38;
+  const mx = W*0.08, mw = W*0.84;
+  if (type==='zone_snap') drawZoneSnapMock(mx,my,mw,mh,W,H);
+  else if (type==='menubar') drawMenuBarMock(mx,my,mw,mh,W,H);
+  else if (type==='editor') drawEditorMock(mx,my,mw,mh,W,H);
+  else if (type==='templates') drawTemplatesMock(mx,my,mw,mh,W,H);
+}
+
+function drawZoneSnapMock(mx,my,mw,mh,W,H) {
+  roundRect(mx,my,mw,mh,16,'rgba(15,15,30,0.92)','rgba(255,255,255,0.08)',1.5);
+  const pad=mw*0.04,zx=mx+pad,zy=my+mh*0.08,zw=mw-pad*2,zh=mh*0.84,gap=8;
+  let xOff=zx;
+  [0.5,0.25,0.25].forEach((r,i)=>{
+    const w=zw*r-gap,glow=i===0;
+    ctx.save();if(glow){ctx.shadowColor='#00c8ff';ctx.shadowBlur=30;}
+    roundRect(xOff,zy,w,zh,8,glow?'rgba(0,200,255,0.12)':'rgba(255,255,255,0.04)',glow?'rgba(0,200,255,0.8)':'rgba(255,255,255,0.12)',glow?2.5:1);
+    ctx.restore();xOff+=w+gap;
+  });
+  const winW=zw*0.46,winH=zh*0.75,winX=zx+20,winY=zy+zh*0.12;
+  roundRect(winX,winY,winW,winH,10,'rgba(30,30,50,0.92)','rgba(255,255,255,0.15)',1.5);
+  [['#ff5f57',10],['#febc2e',28],['#28c841',46]].forEach(([c,ox])=>{ctx.beginPath();ctx.arc(winX+ox,winY+18,7,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();});
+  for(let i=0;i<5;i++)roundRect(winX+16,winY+48+i*28,winW*0.7-(i%2)*winW*0.15,10,5,'rgba(255,255,255,0.08)',null);
+  ctx.font=`bold ${mh*0.06}px Inter`;ctx.fillStyle='rgba(0,200,255,0.9)';ctx.textAlign='center';ctx.fillText('⇧',mx+mw*0.78,my+mh*0.55);
+}
+
+function drawMenuBarMock(mx,my,mw,mh,W,H) {
+  roundRect(mx,my,mw,mh,16,'rgba(15,15,30,0.9)','rgba(255,255,255,0.08)',1.5);
+  roundRect(mx,my,mw,mh*0.045,0,'rgba(30,30,50,0.95)',null);
+  const pw=mw*0.28,ph=mh*0.7,px=mx+mw*0.57,py=my+mh*0.05;
+  roundRect(px,py,pw,ph,12,'rgba(20,20,38,0.97)','rgba(255,255,255,0.12)',1);
+  const lw=pw*0.8,lx=px+pw*0.1;
+  ctx.font=`700 ${ph*0.06}px Inter`;ctx.fillStyle='#f0f0ff';ctx.textAlign='left';ctx.fillText('SnapZone',lx,py+ph*0.1);
+  ['Grid 2×2','Left/Right','3列','フォーカス'].forEach((item,i)=>{
+    const iy=py+ph*0.22+i*ph*0.16,sel=i===0;
+    roundRect(lx,iy,lw,ph*0.12,6,sel?'rgba(0,200,255,0.12)':'rgba(255,255,255,0.04)',sel?'rgba(0,200,255,0.4)':'transparent',1);
+    ctx.font=`${sel?600:400} ${ph*0.055}px Inter`;ctx.fillStyle=sel?'#00c8ff':'rgba(240,240,255,0.8)';ctx.fillText(item,lx+ph*0.04,iy+ph*0.079);
+  });
+}
+
+function drawEditorMock(mx,my,mw,mh,W,H) {
+  roundRect(mx,my,mw,mh,16,'rgba(12,12,24,0.95)','rgba(255,255,255,0.08)',1.5);
+  roundRect(mx,my,mw,mh*0.065,0,'rgba(20,20,40,0.9)',null);
+  [['#ff5f57',20],['#febc2e',44],['#28c841',68]].forEach(([c,ox])=>{ctx.beginPath();ctx.arc(mx+ox,my+mh*0.033,7,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();});
+  const ez={x:mx+mw*0.02,y:my+mh*0.09,w:mw*0.62,h:mh*0.82};
+  roundRect(ez.x,ez.y,ez.w,ez.h,8,'rgba(255,255,255,0.02)','rgba(255,255,255,0.06)',1);
+  [{x:0.02,y:0.02,w:0.49,h:0.47},{x:0.51,y:0.02,w:0.47,h:0.47},{x:0.02,y:0.51,w:0.30,h:0.47},{x:0.34,y:0.51,w:0.30,h:0.47},{x:0.66,y:0.51,w:0.32,h:0.47}].forEach((z,i)=>{
+    const sel=i===0;
+    ctx.save();if(sel){ctx.shadowColor='#00c8ff';ctx.shadowBlur=20;}
+    roundRect(ez.x+ez.w*z.x,ez.y+ez.h*z.y,ez.w*z.w,ez.h*z.h,6,sel?'rgba(0,200,255,0.10)':'rgba(255,255,255,0.04)',sel?'rgba(0,200,255,0.7)':'rgba(255,255,255,0.15)',sel?2:1);
+    ctx.restore();
+  });
+  const ip={x:mx+mw*0.66,y:my+mh*0.09,w:mw*0.32,h:mh*0.82};
+  roundRect(ip.x,ip.y,ip.w,ip.h,8,'rgba(20,20,40,0.8)','rgba(255,255,255,0.06)',1);
+  ctx.font=`700 ${ip.h*0.06}px Inter`;ctx.fillStyle='#f0f0ff';ctx.textAlign='left';ctx.fillText('Inspector',ip.x+16,ip.y+ip.h*0.1);
+}
+
+function drawTemplatesMock(mx,my,mw,mh,W,H) {
+  roundRect(mx,my,mw,mh,16,'rgba(12,12,24,0.95)','rgba(255,255,255,0.08)',1.5);
+  const tpls=[{name:'Grid 2×2',zones:[{x:0,y:0,w:.5,h:.5},{x:.5,y:0,w:.5,h:.5},{x:0,y:.5,w:.5,h:.5},{x:.5,y:.5,w:.5,h:.5}]},{name:'左右2分割',zones:[{x:0,y:0,w:.5,h:1},{x:.5,y:0,w:.5,h:1}]},{name:'3列',zones:[{x:0,y:0,w:.333,h:1},{x:.333,y:0,w:.334,h:1},{x:.667,y:0,w:.333,h:1}]},{name:'サイドバー',zones:[{x:0,y:0,w:.65,h:1},{x:.65,y:0,w:.35,h:.5},{x:.65,y:.5,w:.35,h:.5}]},{name:'上下分割',zones:[{x:0,y:0,w:1,h:.5},{x:0,y:.5,w:1,h:.5}]}];
+  const cols=3,cw=mw*.27,ch=mh*.37,sx=mx+mw*.05,sy=my+mh*.08,gx=(mw*.9-cw*cols)/(cols-1);
+  tpls.forEach((t,idx)=>{
+    const col=idx%cols,row=Math.floor(idx/cols),cx=sx+col*(cw+gx),cy=sy+row*(ch+mh*.05),sel=idx===0;
+    ctx.save();if(sel){ctx.shadowColor='#00c8ff';ctx.shadowBlur=24;}
+    roundRect(cx,cy,cw,ch,10,sel?'rgba(0,200,255,0.06)':'rgba(255,255,255,0.03)',sel?'rgba(0,200,255,0.6)':'rgba(255,255,255,0.1)',sel?2:1);
+    ctx.restore();
+    const pp=cw*.08,pvX=cx+pp,pvY=cy+ch*.1,pvW=cw-pp*2,pvH=ch*.65;
+    t.zones.forEach(z=>roundRect(pvX+pvW*z.x+2,pvY+pvH*z.y+2,pvW*z.w-4,pvH*z.h-4,4,sel?'rgba(0,200,255,0.12)':'rgba(255,255,255,0.06)',sel?'rgba(0,200,255,0.5)':'rgba(255,255,255,0.15)',1));
+    ctx.font=`${sel?600:400} ${ch*.1}px Inter`;ctx.fillStyle=sel?'#00c8ff':'rgba(240,240,255,0.7)';ctx.textAlign='center';ctx.fillText(t.name,cx+cw/2,cy+ch*.9);
+  });
+}
+
+// ── Text ──
+function drawText(s, W, H) {
+  const isDark = !s.bgStyle.includes('light');
+  const textColor = isDark ? '#ffffff' : '#0a0a1a';
+  const subColor  = isDark ? 'rgba(255,255,255,0.68)' : 'rgba(10,10,26,0.6)';
+  let textY = s.textPos==='bottom' ? H*0.78 : s.textPos==='top' ? H*0.08 : H*0.44;
+  const fs = Math.round(H*0.062), ss = Math.round(H*0.032);
+  ctx.textAlign = 'center';
+
+  // テキストの後ろにブラーグラデを引いて読みやすく
+  if (s.img && s.textPos === 'bottom') {
+    const fadeH = H * 0.32;
+    const fadeGrad = ctx.createLinearGradient(0, H - fadeH, 0, H);
+    fadeGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    fadeGrad.addColorStop(0.4, 'rgba(0,0,10,0.55)');
+    fadeGrad.addColorStop(1, 'rgba(0,0,10,0.80)');
+    ctx.fillStyle = fadeGrad;
+    ctx.fillRect(0, H - fadeH, W, fadeH);
+  }
+  if (s.img && s.textPos === 'top') {
+    const fadeH = H * 0.28;
+    const fadeGrad = ctx.createLinearGradient(0, 0, 0, fadeH);
+    fadeGrad.addColorStop(0, 'rgba(0,0,10,0.80)');
+    fadeGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fadeGrad;
+    ctx.fillRect(0, 0, W, fadeH);
+  }
+
+  ctx.fillStyle = textColor;
+  ctx.font = `800 ${fs}px Inter`;
+  ctx.fillText(s.headline, W/2, textY);
+  ctx.font = `400 ${ss}px Inter`;
+  ctx.fillStyle = subColor;
+  s.sub.split('\n').forEach((line,i)=>ctx.fillText(line, W/2, textY+fs*1.1+i*ss*1.6));
+}
+
+function drawBadge(text, W, H) {
+  const bx=W/2,by=H*0.94;
+  ctx.font=`600 ${H*0.024}px Inter`;
+  const tw=ctx.measureText(text).width,bw=tw+40,bh=H*0.042;
+  roundRect(bx-bw/2,by-bh/2,bw,bh,bh/2,'rgba(0,200,255,0.12)','rgba(0,200,255,0.5)',1.5);
+  ctx.fillStyle='#00c8ff';ctx.textAlign='center';ctx.fillText(text,bx,by+H*0.008);
+}
+
+// ══════════════════════════════════════════════════════
+// Slide Management
+// ══════════════════════════════════════════════════════
+function renderSlideList() {
+  const list = document.getElementById('slideList');
+  list.innerHTML = '';
+  slides.forEach((s,i)=>{
+    const el = document.createElement('div');
+    el.className = 'slide-item' + (i===currentSlide?' active':'');
+    el.innerHTML = `<div class="slide-num">${i+1}</div><span>${s.headline||'Slide '+(i+1)}</span>`;
+    el.onclick = () => selectSlide(i);
+    list.appendChild(el);
+  });
+}
+
+function selectSlide(i) {
+  currentSlide = i;
+  const s = slides[i];
+  document.getElementById('inputHeadline').value = s.headline;
+  document.getElementById('inputSub').value = s.sub;
+  document.getElementById('inputBadge').value = s.badge;
+  document.getElementById('bgStyle').value = s.bgStyle;
+  document.getElementById('mockType').value = s.mockType;
+  document.getElementById('textPos').value = s.textPos;
+  updateImgUI();
+  renderSlideList();
+  render();
+}
+
+function updateSlide() {
+  const s = slides[currentSlide];
+  s.headline = document.getElementById('inputHeadline').value;
+  s.sub      = document.getElementById('inputSub').value;
+  s.badge    = document.getElementById('inputBadge').value;
+  s.bgStyle  = document.getElementById('bgStyle').value;
+  s.mockType = document.getElementById('mockType').value;
+  s.textPos  = document.getElementById('textPos').value;
+  renderSlideList(); render();
+}
+
+function addSlide() {
+  slides.push({ headline:'New Slide', sub:'説明文', badge:'', bgStyle:'gradient1', mockType:'none', textPos:'center', img:null, imgScale:75, imgX:50, imgY:5, windowFrame:true });
+  selectSlide(slides.length-1);
+}
+
+function copySlide() {
+  const clone = Object.assign({}, slides[currentSlide]);
+  slides.splice(currentSlide+1,0,clone);
+  selectSlide(currentSlide+1);
+}
+
+function deleteSlide() {
+  if (slides.length<=1){alert('スライドは1枚以上必要です');return;}
+  slides.splice(currentSlide,1);
+  selectSlide(Math.min(currentSlide,slides.length-1));
+}
+
+// ══════════════════════════════════════════════════════
+// Export
+// ══════════════════════════════════════════════════════
+function exportCurrent() {
+  render();
+  const sz = SIZES[currentSize];
+  const a = document.createElement('a');
+  a.download = `SnapZone_Store_${sz.w}x${sz.h}_slide${currentSlide+1}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+function exportAll() {
+  const orig = currentSlide;
+  function next(i) {
+    if (i>=slides.length){selectSlide(orig);return;}
+    selectSlide(i);
+    setTimeout(()=>{ render(); const sz=SIZES[currentSize]; const a=document.createElement('a'); a.download=`SnapZone_Store_${sz.w}x${sz.h}_slide${i+1}.png`; a.href=canvas.toDataURL('image/png'); a.click(); setTimeout(()=>next(i+1),350); },120);
+  }
+  next(0);
+}
+
+// ══════════════════════════════════════════════════════
+// Init
+// ══════════════════════════════════════════════════════
+resizeCanvas();
+selectSlide(0);
+</script>
+</body>
+</html>
