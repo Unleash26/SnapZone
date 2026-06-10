@@ -2,21 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Mac App Store: Sandbox必須 -->
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
-
-	<!-- AXUIElement（ウィンドウ操作）のための Temporary Exception -->
-	<!-- Magnet / BetterSnapTool と同じパターン -->
-	<key>com.apple.security.temporary-exception.apple-events</key>
-	<array>
-		<string>com.apple.systemevents</string>
-	</array>
-
-	<!-- CGEventTap でシステムワイドなイベントを監視するための例外 -->
-	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
-	<array>
-		<string>com.apple.coreservices.quarantine-resolver</string>
-	</array>
 </dict>
 </plist>

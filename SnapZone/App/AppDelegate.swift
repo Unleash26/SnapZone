@@ -24,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
+        EventTapManager.shared.requestAccessibilityPromptIfNeeded()
         EventTapManager.shared.start()
         startPermissionRetryIfNeeded()
     }

@@ -98,6 +98,7 @@ struct OnboardingView: View {
                 .frame(maxWidth: 380)
             if !accessibilityGranted {
                 Button("Open System Settings") {
+                    EventTapManager.shared.requestAccessibilityPromptIfNeeded(force: true)
                     NSWorkspace.shared.open(
                         URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
                     )

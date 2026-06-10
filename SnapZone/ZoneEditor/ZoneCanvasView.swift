@@ -97,8 +97,18 @@ struct ZoneCanvasView: View {
                         let yMax = min(a.maxY, b.maxY)
                         if yMax > yMin + tol {
                             usedV.insert(vKey)
-                            // Bug4: ID をインデックスではなく位置ベースにしてスワイプUIの再生成後も安定化
-                            result.append(ZoneSharedEdge(id: "v-\(vKey)", axis: .vertical, position: edgePos, spanMin: yMin, spanMax: yMax))
+                            let leftIDs = zones
+                                .filter { abs($0.frame.cgRect.maxX - edgePos) < tol }
+                                .map(\.id.uuidString)
+                                .sorted()
+                                .joined(separator: ",")
+                            let rightIDs = zones
+                                .filter { abs($0.frame.cgRect.minX - edgePos) < tol }
+                                .map(\.id.uuidString)
+                                .sorted()
+                                .joined(separator: ",")
+                            let edgeID = "v-\(leftIDs)|\(rightIDs)"
+                            result.append(ZoneSharedEdge(id: edgeID, axis: .vertical, position: edgePos, spanMin: yMin, spanMax: yMax))
                         }
                     }
                 }
@@ -115,8 +125,18 @@ struct ZoneCanvasView: View {
                         let xMax = min(a.maxX, b.maxX)
                         if xMax > xMin + tol {
                             usedH.insert(hKey)
-                            // Bug4: 位置ベースの安定した ID
-                            result.append(ZoneSharedEdge(id: "h-\(hKey)", axis: .horizontal, position: edgePos, spanMin: xMin, spanMax: xMax))
+                            let topIDs = zones
+                                .filter { abs($0.frame.cgRect.maxY - edgePos) < tol }
+                                .map(\.id.uuidString)
+                                .sorted()
+                                .joined(separator: ",")
+                            let bottomIDs = zones
+                                .filter { abs($0.frame.cgRect.minY - edgePos) < tol }
+                                .map(\.id.uuidString)
+                                .sorted()
+                                .joined(separator: ",")
+                            let edgeID = "h-\(topIDs)|\(bottomIDs)"
+                            result.append(ZoneSharedEdge(id: edgeID, axis: .horizontal, position: edgePos, spanMin: xMin, spanMax: xMax))
                         }
                     }
                 }
@@ -329,8 +349,8 @@ struct EdgeDividerHandle: View {
                 if dragStart == nil {
                     dragStart = edge.position
                     let start = edge.position
-                    leadingZoneIDs = Set(layout.zones.filter { abs($0.frame.cgRect.maxX - start) < tol * 2 }.map(\.id))
-                    trailingZoneIDs = Set(layout.zones.filter { abs($0.frame.cgRect.minX - start) < tol * 2 }.map(\.id))
+                    leadingZoneIDs = Set(layout.zones.filter { abs($0.frame.cgRect.maxX - start) < tol }.map(\.id))
+                    trailingZoneIDs = Set(layout.zones.filter { abs($0.frame.cgRect.minX - start) < tol }.map(\.id))
                 }
                 guard let start = dragStart else { return }
                 let delta = Double(v.translation.width) / Double(canvasSize.width)
@@ -375,8 +395,8 @@ struct EdgeDividerHandle: View {
                 if dragStart == nil {
                     dragStart = edge.position
                     let start = edge.position
-                    leadingZoneIDs = Set(layout.zones.filter { abs($0.frame.cgRect.maxY - start) < tol * 2 }.map(\.id))
-                    trailingZoneIDs = Set(layout.zones.filter { abs($0.frame.cgRect.minY - start) < tol * 2 }.map(\.id))
+                    leadingZoneIDs = Set(layout.zones.filter { abs($0.frame.cgRect.maxY - start) < tol }.map(\.id))
+                    trailingZoneIDs = Set(layout.zones.filter { abs($0.frame.cgRect.minY - start) < tol }.map(\.id))
                 }
                 guard let start = dragStart else { return }
                 let delta = Double(v.translation.height) / Double(canvasSize.height)
@@ -436,10 +456,12 @@ struct ZoneCellView: View {
     private var tint: Color       { Color(red: col.red, green: col.green, blue: col.blue) }
     private var px: CGFloat { f.minX * canvasSize.width }
     private var py: CGFloat { f.minY * canvasSize.height }
-    private var pw: CGFloat { max(60, f.width  * canvasSize.width) }
-    private var ph: CGFloat { max(40, f.height * canvasSize.height) }
+    private var pw: CGFloat { f.width  * canvasSize.width }
+    private var ph: CGFloat { f.height * canvasSize.height }
     private var cx: CGFloat { px + pw / 2 }
     private var cy: CGFloat { py + ph / 2 }
+    private var canShowLabel: Bool { pw >= 72 && ph >= 44 }
+    private var canShowActionBar: Bool { isSelected && pw >= 120 && ph >= 72 }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -461,12 +483,14 @@ struct ZoneCellView: View {
                 .cursor(.openHand)
 
             // Label
-            labelBlock
+            if canShowLabel { labelBlock }
 
             // Action bar (selected only)
-            if isSelected { actionBar }
+            if canShowActionBar { actionBar }
         }
         .frame(width: pw, height: ph)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .contentShape(Rectangle())
         .position(x: cx, y: cy)
     }
 

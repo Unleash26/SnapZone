@@ -105,6 +105,7 @@ struct SettingsView: View {
                 Spacer()
                 if !isTrusted {
                     Button("Open Settings") {
+                        EventTapManager.shared.requestAccessibilityPromptIfNeeded(force: true)
                         NSWorkspace.shared.open(
                             URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
                         )

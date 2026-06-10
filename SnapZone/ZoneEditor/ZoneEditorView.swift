@@ -176,21 +176,22 @@ struct ZoneEditorView: View {
     // MARK: - Canvas
 
     private var canvasArea: some View {
-        GeometryReader { _ in
+        GeometryReader { geo in
+            let inset = max(12, min(28, geo.size.width * 0.045))
             ZStack {
                 Color(nsColor: .windowBackgroundColor)
                 // Screen-frame
                 RoundedRectangle(cornerRadius: 10)
                     .fill(Color.primary.opacity(0.04))
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.primary.opacity(0.08), lineWidth: 1))
-                    .padding(28)
+                    .padding(inset)
 
                 ZoneCanvasView(
                     layout: $editingLayout,
                     selectedZoneID: $selectedZoneID,
                     onCommit: { pushHistory() }
                 )
-                .padding(28)
+                .padding(inset)
             }
         }
     }

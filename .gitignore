@@ -47,6 +47,7 @@ Carthage/Checkouts/
 
 # IDE
 .idea/
+.vscode/
 *.swp
 *.swo
 

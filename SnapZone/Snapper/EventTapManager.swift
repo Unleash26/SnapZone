@@ -8,7 +8,8 @@ final class EventTapManager {
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var globalMonitor: Any?
-    private var hasRequestedAccessibilityPrompt = false
+    private var lastAccessibilityPromptAt: CFAbsoluteTime = 0
+    private let accessibilityPromptCooldown: CFAbsoluteTime = 2.0
     private var lastEventTapTime: CFAbsoluteTime = 0
     private let eventTapFreshInterval: CFAbsoluteTime = 0.25
     private var isShiftDown = false
@@ -24,11 +25,7 @@ final class EventTapManager {
 
     func start() {
         guard AXIsProcessTrusted() else {
-            if !hasRequestedAccessibilityPrompt {
-                let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-                _ = AXIsProcessTrustedWithOptions(options)
-                hasRequestedAccessibilityPrompt = true
-            }
+            requestAccessibilityPromptIfNeeded()
             print("[SnapZone] Accessibility permission not granted. EventTap not started. App path=\(Bundle.main.bundlePath)")
             return
         }
@@ -73,6 +70,17 @@ final class EventTapManager {
         self.runLoopSource = src
         startFallbackMonitorIfNeeded()
         print("[SnapZone] EventTap started.")
+    }
+
+    func requestAccessibilityPromptIfNeeded(force: Bool = false) {
+        guard !AXIsProcessTrusted() else { return }
+        let now = CFAbsoluteTimeGetCurrent()
+        if !force && (now - lastAccessibilityPromptAt) < accessibilityPromptCooldown {
+            return
+        }
+        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(options)
+        lastAccessibilityPromptAt = now
     }
 
     func stop() {

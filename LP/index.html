@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapLayout — Window Management for Mac</title>
+<meta name="description" content="Snap windows into custom zones instantly. Hold Shift, drag, release. SnapLayout is the fast, native window manager for macOS.">
+<meta property="og:title" content="SnapLayout — Window Management for Mac">
+<meta property="og:description" content="Snap windows into custom zones. Fast. Native. No subscription.">
+<meta property="og:image" content="https://unleash26.com/snaplayout/images/en-slide1.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080810;
+  --bg2: #0e0e1a;
+  --surface: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.08);
+  --accent: #00c8ff;
+  --accent2: #7b5fff;
+  --text: #f0f0ff;
+  --text-dim: rgba(240,240,255,0.55);
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 48px;
+  background: rgba(8,8,16,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 18px; font-weight: 800; letter-spacing: -0.5px;
+  text-decoration: none; color: var(--text);
+}
+.nav-logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; box-shadow: 0 0 20px rgba(0,200,255,0.3);
+}
+.nav-links { display: flex; align-items: center; gap: 32px; }
+.nav-links a {
+  color: var(--text-dim); text-decoration: none; font-size: 14px; font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.lang-toggle {
+  display: flex; gap: 0; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+.lang-btn {
+  padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+  border: none; background: transparent; color: var(--text-dim); transition: all 0.2s;
+}
+.lang-btn.active { background: var(--accent); color: #000; }
+.nav-cta {
+  padding: 8px 20px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+  box-shadow: 0 0 20px rgba(0,200,255,0.2);
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,200,255,0.4); }
+
+/* ── Hero ── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 120px 24px 80px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 40%, rgba(0,200,255,0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 30%, rgba(123,95,255,0.10) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; background: rgba(0,200,255,0.08);
+  border: 1px solid rgba(0,200,255,0.2); border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: 0.5px;
+  margin-bottom: 28px; text-transform: uppercase;
+}
+.hero h1 {
+  font-size: clamp(40px, 8vw, 88px);
+  font-weight: 900; letter-spacing: -3px; line-height: 1.0;
+  margin-bottom: 12px;
+}
+.hero h1 em {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  font-style: normal;
+}
+.hero-sub {
+  font-size: clamp(16px, 2.5vw, 20px); color: var(--text-dim);
+  max-width: 540px; margin: 0 auto 40px; font-weight: 400; line-height: 1.7;
+}
+.hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px; background: #000; border: 1.5px solid rgba(255,255,255,0.15);
+  border-radius: 12px; color: #fff; font-size: 14px; font-weight: 600;
+  text-decoration: none; transition: all 0.2s;
+}
+.btn-primary:hover { border-color: var(--accent); box-shadow: 0 0 20px rgba(0,200,255,0.2); }
+.btn-primary svg { width: 22px; height: 22px; fill: #fff; }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px; background: rgba(255,255,255,0.06);
+  border: 1.5px solid var(--border); border-radius: 12px;
+  color: var(--text); font-size: 14px; font-weight: 600;
+  text-decoration: none; transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--accent); }
+.hero-note { font-size: 12px; color: var(--text-dim); margin-bottom: 60px; }
+.hero-screenshot {
+  width: 100%; max-width: 1000px;
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.07);
+  position: relative;
+}
+.hero-screenshot img {
+  width: 100%; display: block;
+}
+.hero-screenshot::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 40%;
+  background: linear-gradient(to top, var(--bg), transparent);
+}
+
+/* ── Sections ── */
+section { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+.section-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 16px;
+}
+.section-title {
+  font-size: clamp(28px, 5vw, 52px); font-weight: 800;
+  letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 16px;
+}
+.section-title em { font-style: normal; color: var(--accent); }
+.section-sub { font-size: 18px; color: var(--text-dim); max-width: 500px; line-height: 1.7; }
+
+/* ── Features ── */
+.features-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px; margin-top: 60px;
+}
+.feature-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.feature-card:hover { transform: translateY(-4px); border-color: rgba(0,200,255,0.25); }
+.feature-card-img {
+  width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top;
+  display: block;
+}
+.feature-card-body { padding: 20px 22px 24px; }
+.feature-icon { font-size: 24px; margin-bottom: 10px; display: block; }
+.feature-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+.feature-card p { font-size: 14px; color: var(--text-dim); line-height: 1.65; }
+
+/* ── How it works ── */
+.how-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px; margin-top: 60px;
+}
+.how-step {
+  padding: 32px 28px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); position: relative;
+}
+.how-step-num {
+  font-size: 64px; font-weight: 900; letter-spacing: -3px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1; margin-bottom: 16px;
+}
+.how-step h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.how-step p { font-size: 14px; color: var(--text-dim); line-height: 1.65; }
+
+/* ── Screenshot Showcase ── */
+.showcase {
+  padding: 80px 0; overflow: hidden;
+  background: linear-gradient(to bottom, var(--bg), var(--bg2), var(--bg));
+}
+.showcase-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; text-align: center; }
+.showcase-scroll {
+  display: flex; gap: 20px; margin-top: 48px;
+  overflow-x: auto; padding: 20px 24px 30px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.showcase-scroll::-webkit-scrollbar { display: none; }
+.showcase-item {
+  flex-shrink: 0; width: 72vw; max-width: 680px;
+  scroll-snap-align: center; border-radius: 14px; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+  transition: transform 0.3s;
+}
+.showcase-item:hover { transform: scale(1.02); }
+.showcase-item img { width: 100%; display: block; }
+
+/* ── CTA ── */
+.cta-section {
+  text-align: center; padding: 120px 24px;
+  background: linear-gradient(135deg, rgba(0,200,255,0.05), rgba(123,95,255,0.05));
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  margin: 0;
+}
+.cta-section h2 {
+  font-size: clamp(28px, 5vw, 52px); font-weight: 900;
+  letter-spacing: -1.5px; margin-bottom: 16px;
+}
+.cta-section h2 em { font-style: normal; color: var(--accent); }
+.cta-section p { font-size: 18px; color: var(--text-dim); margin-bottom: 40px; }
+.cta-badges { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+/* ── Footer ── */
+footer {
+  padding: 48px 48px; max-width: 1100px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; gap: 24px;
+  justify-content: space-between; align-items: center;
+}
+.footer-brand { font-size: 14px; font-weight: 700; color: var(--text-dim); }
+.footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
+.footer-links a { font-size: 13px; color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--text); }
+.footer-copy { font-size: 12px; color: rgba(240,240,255,0.3); width: 100%; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  nav { padding: 14px 20px; }
+  .nav-links { display: none; }
+  section { padding: 70px 20px; }
+}
+
+/* ── Grid bg ── */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">🔳</div>
+    <span>SnapLayout</span>
+  </a>
+  <div class="nav-links">
+    <a href="#features" data-en="Features" data-ja="機能">Features</a>
+    <a href="#how" data-en="How it works" data-ja="使い方">How it works</a>
+    <a href="#download" data-en="Download" data-ja="ダウンロード">Download</a>
+  </div>
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('ja')">日本語</button>
+    </div>
+    <a href="#download" class="nav-cta" data-en="Get on App Store" data-ja="App Storeへ">Get on App Store</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" style="max-width:100%;padding-top:140px">
+  <div class="hero-eyebrow">🔳 macOS Window Manager</div>
+  <h1 data-en="Snap. Zone. <em>Done.</em>" data-ja="スナップ。ゾーン。<em>完了。</em>">Snap. Zone. <em>Done.</em></h1>
+  <p class="hero-sub"
+     data-en="Hold Shift, drag any window, release. SnapLayout places it into a custom zone — instantly, natively, perfectly."
+     data-ja="Shiftを押しながらドラッグして離す。SnapLayoutがウィンドウをカスタムゾーンに即座に配置。">
+    Hold Shift, drag any window, release. SnapLayout places it into a custom zone — instantly, natively, perfectly.
+  </p>
+  <div class="hero-actions">
+    <a href="#download" class="btn-primary">
+      <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      <span data-en="Download on the App Store" data-ja="App Storeでダウンロード">Download on the App Store</span>
+    </a>
+    <a href="#features" class="btn-secondary" data-en="See features →" data-ja="機能を見る →">See features →</a>
+  </div>
+  <p class="hero-note" data-en="macOS 13+ · One-time purchase · No subscription" data-ja="macOS 13以上 · 買い切り · サブスク不要">
+    macOS 13+ · One-time purchase · No subscription
+  </p>
+  <div class="hero-screenshot">
+    <img id="heroImg" src="images/en-slide1.png" alt="SnapLayout — Snap Windows Instantly">
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features">
+  <div class="section-eyebrow" data-en="CORE FEATURES" data-ja="主な機能">CORE FEATURES</div>
+  <h2 class="section-title" data-en="Everything you need to<br><em>master your workspace</em>" data-ja="ワークスペースを<br><em>完全に支配する</em>">
+    Everything you need to<br><em>master your workspace</em>
+  </h2>
+  <p class="section-sub" data-en="Powerful zone-based window management. No shortcuts to memorize." data-ja="ゾーンベースの強力なウィンドウ管理。ショートカットの暗記不要。">
+    Powerful zone-based window management. No shortcuts to memorize.
+  </p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <img class="feature-card-img lang-img" src="images/en-slide1.png" data-en="images/en-slide1.png" data-ja="images/ja-slide1.png" alt="">
+      <div class="feature-card-body">
+        <span class="feature-icon">⚡</span>
+        <h3 data-en="Instant Snap" data-ja="即スナップ">Instant Snap</h3>
+        <p data-en="Hold ⇧ Shift and drag any window into a zone. Release to snap. No shortcuts, no clicks." data-ja="⇧Shiftを押しながらウィンドウをドラッグ。離すだけでスナップ。">Hold ⇧ Shift and drag any window into a zone. Release to snap. No shortcuts, no clicks.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <img class="feature-card-img lang-img" src="images/en-slide2.png" data-en="images/en-slide2.png" data-ja="images/ja-slide2.png" alt="">
+      <div class="feature-card-body">
+        <span class="feature-icon">🔲</span>
+        <h3 data-en="Custom Zones" data-ja="カスタムゾーン">Custom Zones</h3>
+        <p data-en="Draw any layout — halves, thirds, custom grids. Build the workspace that fits your mind." data-ja="二等分・三等分・完全カスタム。自分に合ったレイアウトを自由に作れる。">Draw any layout — halves, thirds, custom grids. Build the workspace that fits your mind.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <img class="feature-card-img lang-img" src="images/en-slide3.png" data-en="images/en-slide3.png" data-ja="images/ja-slide3.png" alt="">
+      <div class="feature-card-body">
+        <span class="feature-icon">📐</span>
+        <h3 data-en="Built-in Templates" data-ja="テンプレート">Built-in Templates</h3>
+        <p data-en="Start from popular presets — grid, thirds, sidebar focus. Customize from there." data-ja="グリッド・3列・サイドバーなど定番レイアウトから即スタート。">Start from popular presets — grid, thirds, sidebar focus. Customize from there.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <img class="feature-card-img lang-img" src="images/en-slide4.png" data-en="images/en-slide4.png" data-ja="images/ja-slide4.png" alt="">
+      <div class="feature-card-body">
+        <span class="feature-icon">🎯</span>
+        <h3 data-en="Menu Bar Control" data-ja="メニューバー">Menu Bar Control</h3>
+        <p data-en="Switch layouts instantly from the menu bar. Always accessible, never in the way." data-ja="メニューバーからレイアウトを瞬時に切り替え。常に手の届くところに。">Switch layouts instantly from the menu bar. Always accessible, never in the way.</p>
+      </div>
+    </div>
+    <div class="feature-card" style="background:linear-gradient(135deg,rgba(0,200,255,0.06),rgba(123,95,255,0.06));border-color:rgba(0,200,255,0.15)">
+      <div class="feature-card-body" style="padding-top:36px">
+        <span class="feature-icon">🚀</span>
+        <h3 data-en="Fast. Lightweight. Native." data-ja="高速・軽量・ネイティブ。">Fast. Lightweight. Native.</h3>
+        <p data-en="Zero latency. No Electron. No subscription. Built 100% in Swift for Apple Silicon and Intel." data-ja="ゼロレイテンシー。Electronなし。サブスクなし。100% Swiftで構築。">Zero latency. No Electron. No subscription. Built 100% in Swift for Apple Silicon and Intel.</p>
+        <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+          <span style="font-size:11px;padding:4px 12px;background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.25);border-radius:999px;color:var(--accent)">100% Native Swift</span>
+          <span style="font-size:11px;padding:4px 12px;background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.25);border-radius:999px;color:var(--accent)" data-en="No Subscription" data-ja="買い切り">No Subscription</span>
+          <span style="font-size:11px;padding:4px 12px;background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.25);border-radius:999px;color:var(--accent)">macOS 13+</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section id="how" style="border-top:1px solid var(--border)">
+  <div class="section-eyebrow" data-en="HOW IT WORKS" data-ja="使い方">HOW IT WORKS</div>
+  <h2 class="section-title" data-en="Three steps to a<br><em>better workspace</em>" data-ja="3ステップで<br><em>快適な作業環境へ</em>">Three steps to a<br><em>better workspace</em></h2>
+  <div class="how-grid">
+    <div class="how-step">
+      <div class="how-step-num">01</div>
+      <h3 data-en="Design your zones" data-ja="ゾーンをデザイン">Design your zones</h3>
+      <p data-en="Open the Zone Editor from the menu bar. Draw your layout by splitting the canvas — any shape, any size." data-ja="メニューバーからゾーンエディタを開く。キャンバスを分割してレイアウトを作成。どんな形でも、どんなサイズでも。">Open the Zone Editor from the menu bar. Draw your layout by splitting the canvas — any shape, any size.</p>
+    </div>
+    <div class="how-step">
+      <div class="how-step-num">02</div>
+      <h3 data-en="Snap your windows" data-ja="ウィンドウをスナップ">Snap your windows</h3>
+      <p data-en="Hold ⇧ Shift and drag any window. Zone highlights appear. Drop it in — done." data-ja="⇧Shiftを押しながらウィンドウをドラッグ。ゾーンがハイライトされる。ドロップして完了。">Hold ⇧ Shift and drag any window. Zone highlights appear. Drop it in — done.</p>
+    </div>
+    <div class="how-step">
+      <div class="how-step-num">03</div>
+      <h3 data-en="Switch anytime" data-ja="いつでも切り替え">Switch anytime</h3>
+      <p data-en="Tap the menu bar icon to switch layouts instantly. Save multiple profiles for different workflows." data-ja="メニューバーアイコンをタップしてレイアウトを即切り替え。ワークフローに合わせた複数プロファイルを保存。">Tap the menu bar icon to switch layouts instantly. Save multiple profiles for different workflows.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Showcase -->
+<div class="showcase">
+  <div class="showcase-inner">
+    <div class="section-eyebrow" data-en="SCREENSHOTS" data-ja="スクリーンショット">SCREENSHOTS</div>
+    <h2 class="section-title" data-en="Beautiful by design" data-ja="美しいデザイン">Beautiful by design</h2>
+  </div>
+  <div class="showcase-scroll" id="showcaseScroll">
+    <div class="showcase-item"><img class="lang-img" src="images/en-slide2.png" data-en="images/en-slide2.png" data-ja="images/ja-slide2.png" alt="Zone Editor"></div>
+    <div class="showcase-item"><img class="lang-img" src="images/en-slide3.png" data-en="images/en-slide3.png" data-ja="images/ja-slide3.png" alt="Templates"></div>
+    <div class="showcase-item"><img class="lang-img" src="images/en-slide4.png" data-en="images/en-slide4.png" data-ja="images/ja-slide4.png" alt="Menu Bar"></div>
+    <div class="showcase-item"><img class="lang-img" src="images/en-slide5.png" data-en="images/en-slide5.png" data-ja="images/ja-slide5.png" alt="Speed"></div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section" id="download">
+  <h2 data-en="Ready to <em>take control</em>?" data-ja="<em>完全に制御</em>する準備は？">Ready to <em>take control</em>?</h2>
+  <p data-en="One-time purchase. No subscription. Works on Apple Silicon & Intel." data-ja="買い切り。サブスク不要。Apple SiliconとIntel対応。">One-time purchase. No subscription. Works on Apple Silicon & Intel.</p>
+  <div class="cta-badges">
+    <a href="https://apps.apple.com/app/snapzone/id000000000" class="btn-primary" style="font-size:15px;padding:16px 32px">
+      <svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      <span data-en="Download on the App Store" data-ja="App Storeでダウンロード">Download on the App Store</span>
+    </a>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="nav-logo" style="text-decoration:none;color:var(--text-dim)">
+    <div class="nav-logo-icon" style="width:26px;height:26px;font-size:13px">🔳</div>
+    <span>SnapLayout</span>
+  </div>
+  <div class="footer-links">
+    <a href="mailto:support@unleash26.com" data-en="Support" data-ja="サポート">Support</a>
+    <a href="https://unleash26.com/snaplayout/privacy" data-en="Privacy Policy" data-ja="プライバシーポリシー">Privacy Policy</a>
+    <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" data-en="Terms of Use" data-ja="利用規約">Terms of Use</a>
+    <a href="https://unleash26.com" data-en="More apps by Unleash26" data-ja="Unleash26の他のアプリ">More apps by Unleash26</a>
+  </div>
+  <p class="footer-copy">© 2026 SnapLayout. Crafted with care by Unleash26.</p>
+</footer>
+
+<script>
+// Language switcher
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+
+  // Text elements
+  document.querySelectorAll('[data-en]').forEach(el => {
+    if (!el.classList.contains('lang-img')) {
+      el.innerHTML = el.dataset[lang] || el.innerHTML;
+    }
+  });
+
+  // Images
+  document.querySelectorAll('.lang-img').forEach(img => {
+    img.src = img.dataset[lang] || img.src;
+  });
+
+  // Hero image
+  document.getElementById('heroImg').src = `images/${lang}-slide1.png`;
+
+  // html lang attr
+  document.documentElement.lang = lang === 'ja' ? 'ja' : 'en';
+}
+
+// Scroll animation
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.feature-card, .how-step, .showcase-item').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(24px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
