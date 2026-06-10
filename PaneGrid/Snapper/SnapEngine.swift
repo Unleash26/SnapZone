@@ -16,11 +16,11 @@ final class SnapEngine {
     /// Bug3: LayoutStore (メインスレッド専用) へのアクセスを保護するため @MainActor でマーク
     @MainActor func hitZone(at screenPoint: CGPoint) -> Zone? {
         guard let layout = currentLayout ?? LayoutStore.shared.activeLayout else {
-            print("[SnapZone] hitZone: no layout available")
+            print("[PaneGrid] hitZone: no layout available")
             return nil
         }
         guard let screen = screenForCGPoint(screenPoint) else {
-            print("[SnapZone] hitZone: no screen for point \(screenPoint)")
+            print("[PaneGrid] hitZone: no screen for point \(screenPoint)")
             return nil
         }
         let rel = relativePoint(screenPoint, in: screen)

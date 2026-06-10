@@ -97,7 +97,7 @@ struct SettingsView: View {
                     Text(isTrusted ? "Accessibility Granted" : "Accessibility Permission Required")
                         .font(.headline)
                     Text(isTrusted
-                         ? "SnapLayout can control your windows."
+                         ? "PaneGrid can control your windows."
                          : "Permission is required to control windows.")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
@@ -129,7 +129,7 @@ struct SettingsView: View {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            print("[SnapZone] LoginItem error: \(error.localizedDescription)")
+            print("[PaneGrid] LoginItem error: \(error.localizedDescription)")
         }
     }
 }

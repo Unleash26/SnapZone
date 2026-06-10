@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         if let button = statusItem?.button {
-            button.image = NSImage(systemSymbolName: "rectangle.3.group", accessibilityDescription: "SnapLayout")
+            button.image = NSImage(systemSymbolName: "rectangle.3.group", accessibilityDescription: "PaneGrid")
             button.action = #selector(togglePopover)
             button.target = self
         }
@@ -138,7 +138,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 try service.unregister()
             }
         } catch {
-            print("[SnapZone] syncLoginItem error: \(error.localizedDescription)")
+            print("[PaneGrid] syncLoginItem error: \(error.localizedDescription)")
         }
     }
 }

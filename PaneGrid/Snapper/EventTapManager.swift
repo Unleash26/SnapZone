@@ -26,7 +26,7 @@ final class EventTapManager {
     func start() {
         guard AXIsProcessTrusted() else {
             requestAccessibilityPromptIfNeeded()
-            print("[SnapZone] Accessibility permission not granted. EventTap not started. App path=\(Bundle.main.bundlePath)")
+            print("[PaneGrid] Accessibility permission not granted. EventTap not started. App path=\(Bundle.main.bundlePath)")
             return
         }
         guard eventTap == nil else {
@@ -57,7 +57,7 @@ final class EventTapManager {
             },
             userInfo: selfPtr
         ) else {
-            print("[SnapZone] Failed to create CGEventTap.")
+            print("[PaneGrid] Failed to create CGEventTap.")
             startFallbackMonitorIfNeeded()
             return
         }
@@ -69,7 +69,7 @@ final class EventTapManager {
         self.eventTap = tap
         self.runLoopSource = src
         startFallbackMonitorIfNeeded()
-        print("[SnapZone] EventTap started.")
+        print("[PaneGrid] EventTap started.")
     }
 
     func requestAccessibilityPromptIfNeeded(force: Bool = false) {
@@ -210,7 +210,7 @@ final class EventTapManager {
         let configured = localFlags.contains(AppConfig.shared.snapModifier.cgFlag) ||
             sessionFlags.contains(AppConfig.shared.snapModifier.cgFlag)
 
-        // FancyZones的な操作感を優先し、Shift は常に有効にしておく
+        // Shift-drag is the primary interaction, so keep Shift active while dragging.
         let shiftAlwaysOn = localFlags.contains(.maskShift) || sessionFlags.contains(.maskShift)
         return configured || shiftAlwaysOn
     }

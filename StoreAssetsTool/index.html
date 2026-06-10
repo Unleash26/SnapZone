@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SnapZone — Store Asset Creator</title>
+<title>PaneGrid — Store Asset Creator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -108,7 +108,7 @@
 
 <header>
   <div class="logo">🔳</div>
-  <h1>SnapZone <span>Store Asset Creator</span></h1>
+  <h1>PaneGrid <span>Store Asset Creator</span></h1>
   <button class="export-all-btn" onclick="exportAll()">⬇ Export All Slides</button>
 </header>
 
@@ -570,7 +570,7 @@ function drawMenuBarMock(mx,my,mw,mh,W,H) {
   const pw=mw*0.28,ph=mh*0.7,px=mx+mw*0.57,py=my+mh*0.05;
   roundRect(px,py,pw,ph,12,'rgba(20,20,38,0.97)','rgba(255,255,255,0.12)',1);
   const lw=pw*0.8,lx=px+pw*0.1;
-  ctx.font=`700 ${ph*0.06}px Inter`;ctx.fillStyle='#f0f0ff';ctx.textAlign='left';ctx.fillText('SnapZone',lx,py+ph*0.1);
+  ctx.font=`700 ${ph*0.06}px Inter`;ctx.fillStyle='#f0f0ff';ctx.textAlign='left';ctx.fillText('PaneGrid',lx,py+ph*0.1);
   ['Grid 2×2','Left/Right','3列','フォーカス'].forEach((item,i)=>{
     const iy=py+ph*0.22+i*ph*0.16,sel=i===0;
     roundRect(lx,iy,lw,ph*0.12,6,sel?'rgba(0,200,255,0.12)':'rgba(255,255,255,0.04)',sel?'rgba(0,200,255,0.4)':'transparent',1);
@@ -718,7 +718,7 @@ function exportCurrent() {
   render();
   const sz = SIZES[currentSize];
   const a = document.createElement('a');
-  a.download = `SnapZone_Store_${sz.w}x${sz.h}_slide${currentSlide+1}.png`;
+  a.download = `PaneGrid_Store_${sz.w}x${sz.h}_slide${currentSlide+1}.png`;
   a.href = canvas.toDataURL('image/png');
   a.click();
 }
@@ -728,7 +728,7 @@ function exportAll() {
   function next(i) {
     if (i>=slides.length){selectSlide(orig);return;}
     selectSlide(i);
-    setTimeout(()=>{ render(); const sz=SIZES[currentSize]; const a=document.createElement('a'); a.download=`SnapZone_Store_${sz.w}x${sz.h}_slide${i+1}.png`; a.href=canvas.toDataURL('image/png'); a.click(); setTimeout(()=>next(i+1),350); },120);
+    setTimeout(()=>{ render(); const sz=SIZES[currentSize]; const a=document.createElement('a'); a.download=`PaneGrid_Store_${sz.w}x${sz.h}_slide${i+1}.png`; a.href=canvas.toDataURL('image/png'); a.click(); setTimeout(()=>next(i+1),350); },120);
   }
   next(0);
 }

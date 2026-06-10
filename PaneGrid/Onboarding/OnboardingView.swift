@@ -69,9 +69,9 @@ struct OnboardingView: View {
                 .font(.system(size: 64, weight: .light))
                 .foregroundStyle(.linearGradient(colors: [.accentColor, .purple], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .padding(.top, 16)
-            Text("Welcome to SnapLayout")
+            Text("Welcome to PaneGrid")
                 .font(.system(size: 28, weight: .bold))
-            Text("Hold Shift and drag a window into a custom zone.\nFancyZones-style workflow, built for macOS.")
+            Text("Hold Shift and drag a window into a custom zone.\nA grid-first workflow, built for macOS.")
                 .font(.system(size: 15))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -90,7 +90,7 @@ struct OnboardingView: View {
             Text(accessibilityGranted ? "Permission Granted!" : "Accessibility Permission Required")
                 .font(.system(size: 22, weight: .bold))
             Text(accessibilityGranted
-                 ? "SnapLayout is ready to control your windows."
+                 ? "PaneGrid is ready to control your windows."
                  : "To move and resize windows,\nplease grant Accessibility access in System Settings.")
                 .font(.system(size: 14))
                 .foregroundColor(.secondary)
@@ -221,7 +221,7 @@ struct OnboardingView: View {
 
         // Close window
         NSApplication.shared.windows
-            .first { $0.title == "Welcome to SnapLayout" }?
+            .first { $0.title == "Welcome to PaneGrid" }?
             .close()
     }
 }

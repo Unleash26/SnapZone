@@ -29,7 +29,7 @@ struct MenuBarView: View {
             Image(systemName: "rectangle.3.group")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(.accentColor)
-            Text("SnapLayout")
+            Text("PaneGrid")
                 .font(.system(size: 14, weight: .semibold))
             Spacer()
             Toggle("", isOn: $appConfig.snapEnabled)

@@ -1,31 +1,31 @@
 #!/usr/bin/env bash
-# SnapZone ローカルインストールスクリプト
+# PaneGrid ローカルインストールスクリプト
 # 使い方: ./install_local.sh
 # 
 # このスクリプトは:
 #   1. xcodegen でプロジェクトを再生成
 #   2. Sandbox なしの LocalDev 設定でビルド
-#   3. /Applications/SnapZone.app にインストール
+#   3. /Applications/PaneGrid.app にインストール
 #   4. アクセシビリティ権限を一度リセット（再付与が必要）
 #
 # 一度インストールすれば、毎回ビルドしなくてもいつでも使えます。
 
 set -e
 
-APP_NAME="SnapZone"
-BUNDLE_ID="com.snapzone.app"
+APP_NAME="PaneGrid"
+BUNDLE_ID="com.unleash.panegrid"
 BUILD_DIR="$(pwd)/build/LocalDev"
 INSTALL_PATH="/Applications/${APP_NAME}.app"
-SCHEME="SnapZone"
+SCHEME="PaneGrid"
 CONFIG="LocalDev"
 
 echo ""
-echo "🔨 SnapZone ローカルインストール"
+echo "🔨 PaneGrid ローカルインストール"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 # 既存のアプリを終了
 if pgrep -x "$APP_NAME" > /dev/null; then
-  echo "→ 実行中の SnapZone を終了..."
+  echo "→ 実行中の PaneGrid を終了..."
   pkill -x "$APP_NAME" || true
   sleep 1
 fi
@@ -80,9 +80,9 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "✅ インストール完了！"
 echo ""
 echo "📋 次の手順:"
-echo "   1. /Applications/SnapZone を起動"
+echo "   1. /Applications/PaneGrid を起動"
 echo "   2. オンボーディングで「System Settings を開く」をクリック"
-echo "   3. SnapZone にアクセシビリティ権限を付与"
+echo "   3. PaneGrid にアクセシビリティ権限を付与"
 echo "   4. 以後は Xcode なしでいつでも使用可能！"
 echo ""
-echo "   起動コマンド: open /Applications/SnapZone.app"
+echo "   起動コマンド: open /Applications/PaneGrid.app"

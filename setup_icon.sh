@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# SnapZone アイコンセットアップスクリプト
+# PaneGrid アイコンセットアップスクリプト
 set -e
 
 SOURCE="${1:-}"
-ICONSET_DIR="SnapZone/Resources/Assets.xcassets/AppIcon.appiconset"
+ICONSET_DIR="PaneGrid/Resources/Assets.xcassets/AppIcon.appiconset"
 
 if [[ -z "$SOURCE" || ! -f "$SOURCE" ]]; then
   echo "❌ 使用法: $0 <source_1024px.png>"
   exit 1
 fi
 
-echo "📦 SnapZone アイコンセットアップ"
+echo "📦 PaneGrid アイコンセットアップ"
 echo "   ソース: $SOURCE"
 
 mkdir -p "$ICONSET_DIR"

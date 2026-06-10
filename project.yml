@@ -1,4 +1,4 @@
-name: SnapZone
+name: PaneGrid
 options:
   bundleIdPrefix: com.unleash
   deploymentTarget:
@@ -19,57 +19,57 @@ settings:
     CODE_SIGN_STYLE: Manual
 
 schemes:
-  SnapZone:
+  PaneGrid:
     build:
       targets:
-        SnapZone: all
+        PaneGrid: all
     run:
       config: Debug
     archive:
       config: Release
 
-  SnapZone-LocalDev:
+  PaneGrid-LocalDev:
     build:
       targets:
-        SnapZone: all
+        PaneGrid: all
     run:
       config: LocalDev
     archive:
       config: LocalDev
 
 targets:
-  SnapZone:
+  PaneGrid:
     type: application
     platform: macOS
     deploymentTarget: "13.0"
     sources:
-      - path: SnapZone
+      - path: PaneGrid
         excludes:
           - "**/.DS_Store"
           - "Info.plist"
-          - "Resources/SnapZone.entitlements"
-          - "Resources/SnapZone-LocalDev.entitlements"
+          - "Resources/PaneGrid.entitlements"
+          - "Resources/PaneGrid-LocalDev.entitlements"
     resources:
-      - SnapZone/Resources/Assets.xcassets
+      - PaneGrid/Resources/Assets.xcassets
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.unleash.snapzone
+        PRODUCT_BUNDLE_IDENTIFIER: com.unleash.panegrid
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
-        INFOPLIST_FILE: SnapZone/Info.plist
+        INFOPLIST_FILE: PaneGrid/Info.plist
         ENABLE_HARDENED_RUNTIME: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
       configs:
         Debug:
-          CODE_SIGN_ENTITLEMENTS: SnapZone/Resources/SnapZone-LocalDev.entitlements
+          CODE_SIGN_ENTITLEMENTS: PaneGrid/Resources/PaneGrid-LocalDev.entitlements
           ENABLE_APP_SANDBOX: NO
         Release:
-          CODE_SIGN_ENTITLEMENTS: SnapZone/Resources/SnapZone.entitlements
+          CODE_SIGN_ENTITLEMENTS: PaneGrid/Resources/PaneGrid.entitlements
           CODE_SIGN_IDENTITY: "Apple Distribution"
           CODE_SIGN_STYLE: Manual
           ENABLE_APP_SANDBOX: YES
         LocalDev:
-          CODE_SIGN_ENTITLEMENTS: SnapZone/Resources/SnapZone-LocalDev.entitlements
+          CODE_SIGN_ENTITLEMENTS: PaneGrid/Resources/PaneGrid-LocalDev.entitlements
           ENABLE_APP_SANDBOX: NO

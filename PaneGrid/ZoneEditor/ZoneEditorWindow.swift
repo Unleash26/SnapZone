@@ -8,7 +8,7 @@ final class ZoneEditorWindowController: NSWindowController {
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false
         )
-        window.title = "Zone Editor — SnapLayout"
+        window.title = "Zone Editor — PaneGrid"
         window.center()
         window.setFrameAutosaveName("ZoneEditorWindow")
         window.minSize = NSSize(width: 720, height: 520)

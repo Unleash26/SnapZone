@@ -1,0 +1,556 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		08871C88A4EAB08A7E2995C6 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0BE50FA0ED62EDB9D90B57 /* SettingsWindow.swift */; };
+		0A2ACDE3E92F8BE319850D00 /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DDCF88519AAA3F7E3E04535 /* Layout.swift */; };
+		116DA0F6DD8EEAB9245524A2 /* OverlayWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4261A4D79336D74EE9732E5 /* OverlayWindowController.swift */; };
+		133B8098B2996AB250420B73 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5651F3452A400FBA4027905 /* OnboardingView.swift */; };
+		22312DBCC05C600F59E2A6C3 /* LayoutTemplates.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8910645A6CA5D3F4E0D1BA /* LayoutTemplates.swift */; };
+		3745C20847B81CE2246B899F /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886DA12E2FA614063E8AE2E1 /* AppConfig.swift */; };
+		443DFA7CACF4946F45F42B6D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9016246AC58DDEE13809301 /* AppDelegate.swift */; };
+		508ED1F13F6C485C4CA6EF04 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 196CF1C6C9078999899A78A1 /* MenuBarView.swift */; };
+		635DD840FE173BCB56A8C6ED /* OnboardingWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821C7E1B89643C32B16E0C23 /* OnboardingWindow.swift */; };
+		67245EBA118898EB5C7E19A6 /* ZoneEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DC65ABCF77A242FF19676B /* ZoneEditorView.swift */; };
+		6B3A297E7F1DC918F7ADAF47 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 29A5A8E6FA68B7F14C509950 /* Assets.xcassets */; };
+		8278E638F79B6302014DF9F9 /* WindowMover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91CCBCB6767441AD2F1F2D7A /* WindowMover.swift */; };
+		8BDBF9256764A6BE2EAFC897 /* EventTapManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371DA9957F15443A903150AD /* EventTapManager.swift */; };
+		92ADB6A6C7AEC07B11D6328B /* PaneGridApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57FA2AE4821A625D43E6843 /* PaneGridApp.swift */; };
+		B910B590CADCA80F37607B8D /* ZoneEditorWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0B6094B031FC74E50D179E /* ZoneEditorWindow.swift */; };
+		BA385FBE74A7C3E345CAD8D9 /* ZoneInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 918ED2E70085AA6563BC3DD7 /* ZoneInspectorView.swift */; };
+		BCEBA07B07CE4C59EAC720CD /* ZoneCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA243CD36E8A754EE63B55A6 /* ZoneCanvasView.swift */; };
+		C66DB02D500545667E02830C /* LayoutStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA93592D7D41991C15208629 /* LayoutStore.swift */; };
+		D6EC45FFCA2229F9C29574C2 /* SnapEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138E758C2DC66C95AA7F2872 /* SnapEngine.swift */; };
+		E34052DD229786AB1F85B240 /* OverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CF37B3F1DBE21B13E683465 /* OverlayView.swift */; };
+		F079E928F712EDA58998BCFE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A2A9FD8EAB0C7158FDC978 /* SettingsView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		138E758C2DC66C95AA7F2872 /* SnapEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapEngine.swift; sourceTree = "<group>"; };
+		196CF1C6C9078999899A78A1 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
+		22DC65ABCF77A242FF19676B /* ZoneEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneEditorView.swift; sourceTree = "<group>"; };
+		29A5A8E6FA68B7F14C509950 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2CF37B3F1DBE21B13E683465 /* OverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayView.swift; sourceTree = "<group>"; };
+		371DA9957F15443A903150AD /* EventTapManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventTapManager.swift; sourceTree = "<group>"; };
+		4DDCF88519AAA3F7E3E04535 /* Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layout.swift; sourceTree = "<group>"; };
+		4F0BE50FA0ED62EDB9D90B57 /* SettingsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindow.swift; sourceTree = "<group>"; };
+		55A2A9FD8EAB0C7158FDC978 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		5C0B6094B031FC74E50D179E /* ZoneEditorWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneEditorWindow.swift; sourceTree = "<group>"; };
+		821C7E1B89643C32B16E0C23 /* OnboardingWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWindow.swift; sourceTree = "<group>"; };
+		886DA12E2FA614063E8AE2E1 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		918ED2E70085AA6563BC3DD7 /* ZoneInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneInspectorView.swift; sourceTree = "<group>"; };
+		91CCBCB6767441AD2F1F2D7A /* WindowMover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowMover.swift; sourceTree = "<group>"; };
+		A4261A4D79336D74EE9732E5 /* OverlayWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayWindowController.swift; sourceTree = "<group>"; };
+		BB8910645A6CA5D3F4E0D1BA /* LayoutTemplates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutTemplates.swift; sourceTree = "<group>"; };
+		E57FA2AE4821A625D43E6843 /* PaneGridApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaneGridApp.swift; sourceTree = "<group>"; };
+		EA243CD36E8A754EE63B55A6 /* ZoneCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneCanvasView.swift; sourceTree = "<group>"; };
+		EA93592D7D41991C15208629 /* LayoutStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutStore.swift; sourceTree = "<group>"; };
+		EDD32ABD270C32A4593FD7DD /* PaneGrid.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PaneGrid.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F5651F3452A400FBA4027905 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		F9016246AC58DDEE13809301 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		3349123C0179B57A53064C59 /* Snapper */ = {
+			isa = PBXGroup;
+			children = (
+				371DA9957F15443A903150AD /* EventTapManager.swift */,
+				138E758C2DC66C95AA7F2872 /* SnapEngine.swift */,
+				91CCBCB6767441AD2F1F2D7A /* WindowMover.swift */,
+			);
+			path = Snapper;
+			sourceTree = "<group>";
+		};
+		38F2D8F7BD7C416E7A2DF806 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EDD32ABD270C32A4593FD7DD /* PaneGrid.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4BC1A40F3D7DFD726410ABE1 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				F5651F3452A400FBA4027905 /* OnboardingView.swift */,
+				821C7E1B89643C32B16E0C23 /* OnboardingWindow.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		6189C7A513B8D469A2B3D193 /* ZoneEditor */ = {
+			isa = PBXGroup;
+			children = (
+				EA243CD36E8A754EE63B55A6 /* ZoneCanvasView.swift */,
+				22DC65ABCF77A242FF19676B /* ZoneEditorView.swift */,
+				5C0B6094B031FC74E50D179E /* ZoneEditorWindow.swift */,
+				918ED2E70085AA6563BC3DD7 /* ZoneInspectorView.swift */,
+			);
+			path = ZoneEditor;
+			sourceTree = "<group>";
+		};
+		66AD583A16309C795DEA89F9 /* MenuBar */ = {
+			isa = PBXGroup;
+			children = (
+				196CF1C6C9078999899A78A1 /* MenuBarView.swift */,
+			);
+			path = MenuBar;
+			sourceTree = "<group>";
+		};
+		7C3F065701776BF4E508ED50 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F9016246AC58DDEE13809301 /* AppDelegate.swift */,
+				E57FA2AE4821A625D43E6843 /* PaneGridApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		8C1A1AAA347FEDDDA3E16DC0 /* Overlay */ = {
+			isa = PBXGroup;
+			children = (
+				2CF37B3F1DBE21B13E683465 /* OverlayView.swift */,
+				A4261A4D79336D74EE9732E5 /* OverlayWindowController.swift */,
+			);
+			path = Overlay;
+			sourceTree = "<group>";
+		};
+		8C777D957AC057A3E2AADFE8 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				55A2A9FD8EAB0C7158FDC978 /* SettingsView.swift */,
+				4F0BE50FA0ED62EDB9D90B57 /* SettingsWindow.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		909512C3B21E85E14BA5B2EF /* PaneGrid */ = {
+			isa = PBXGroup;
+			children = (
+				7C3F065701776BF4E508ED50 /* App */,
+				66AD583A16309C795DEA89F9 /* MenuBar */,
+				EE4ACB2F644B2F28FED32C07 /* Models */,
+				4BC1A40F3D7DFD726410ABE1 /* Onboarding */,
+				8C1A1AAA347FEDDDA3E16DC0 /* Overlay */,
+				9FC6E380D4C7EA0321B11708 /* Resources */,
+				8C777D957AC057A3E2AADFE8 /* Settings */,
+				3349123C0179B57A53064C59 /* Snapper */,
+				938478E6D475FB9165341040 /* Templates */,
+				6189C7A513B8D469A2B3D193 /* ZoneEditor */,
+			);
+			path = PaneGrid;
+			sourceTree = "<group>";
+		};
+		938478E6D475FB9165341040 /* Templates */ = {
+			isa = PBXGroup;
+			children = (
+				BB8910645A6CA5D3F4E0D1BA /* LayoutTemplates.swift */,
+			);
+			path = Templates;
+			sourceTree = "<group>";
+		};
+		9FC6E380D4C7EA0321B11708 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				29A5A8E6FA68B7F14C509950 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		AA3E6C8E967B96FFECD6C9C6 = {
+			isa = PBXGroup;
+			children = (
+				909512C3B21E85E14BA5B2EF /* PaneGrid */,
+				38F2D8F7BD7C416E7A2DF806 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EE4ACB2F644B2F28FED32C07 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				886DA12E2FA614063E8AE2E1 /* AppConfig.swift */,
+				4DDCF88519AAA3F7E3E04535 /* Layout.swift */,
+				EA93592D7D41991C15208629 /* LayoutStore.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D7366121F1450CB996153CD8 /* PaneGrid */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C85C2C3A8BED36F2F51FAF4F /* Build configuration list for PBXNativeTarget "PaneGrid" */;
+			buildPhases = (
+				705A230213012E8E86B6BBE8 /* Sources */,
+				5AE07387587B106DD2518ABD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PaneGrid;
+			packageProductDependencies = (
+			);
+			productName = PaneGrid;
+			productReference = EDD32ABD270C32A4593FD7DD /* PaneGrid.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		28DC9552DAE5A817BE930831 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					D7366121F1450CB996153CD8 = {
+						DevelopmentTeam = 79589W7URQ;
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 3C1F5EF789EBBC5C2773CD68 /* Build configuration list for PBXProject "PaneGrid" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = AA3E6C8E967B96FFECD6C9C6;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 38F2D8F7BD7C416E7A2DF806 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D7366121F1450CB996153CD8 /* PaneGrid */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5AE07387587B106DD2518ABD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6B3A297E7F1DC918F7ADAF47 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		705A230213012E8E86B6BBE8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3745C20847B81CE2246B899F /* AppConfig.swift in Sources */,
+				443DFA7CACF4946F45F42B6D /* AppDelegate.swift in Sources */,
+				8BDBF9256764A6BE2EAFC897 /* EventTapManager.swift in Sources */,
+				0A2ACDE3E92F8BE319850D00 /* Layout.swift in Sources */,
+				C66DB02D500545667E02830C /* LayoutStore.swift in Sources */,
+				22312DBCC05C600F59E2A6C3 /* LayoutTemplates.swift in Sources */,
+				508ED1F13F6C485C4CA6EF04 /* MenuBarView.swift in Sources */,
+				133B8098B2996AB250420B73 /* OnboardingView.swift in Sources */,
+				635DD840FE173BCB56A8C6ED /* OnboardingWindow.swift in Sources */,
+				E34052DD229786AB1F85B240 /* OverlayView.swift in Sources */,
+				116DA0F6DD8EEAB9245524A2 /* OverlayWindowController.swift in Sources */,
+				92ADB6A6C7AEC07B11D6328B /* PaneGridApp.swift in Sources */,
+				F079E928F712EDA58998BCFE /* SettingsView.swift in Sources */,
+				08871C88A4EAB08A7E2995C6 /* SettingsWindow.swift in Sources */,
+				D6EC45FFCA2229F9C29574C2 /* SnapEngine.swift in Sources */,
+				8278E638F79B6302014DF9F9 /* WindowMover.swift in Sources */,
+				BCEBA07B07CE4C59EAC720CD /* ZoneCanvasView.swift in Sources */,
+				67245EBA118898EB5C7E19A6 /* ZoneEditorView.swift in Sources */,
+				B910B590CADCA80F37607B8D /* ZoneEditorWindow.swift in Sources */,
+				BA385FBE74A7C3E345CAD8D9 /* ZoneInspectorView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		03BCE8E92CAFACC52FD9AC92 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PaneGrid/Resources/PaneGrid.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = PaneGrid/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.panegrid;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		2FDD8A8B1F2EC4C2FF0AEFCC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 79589W7URQ;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		83558EAB6367EB739499BB1B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 79589W7URQ;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		90C594919CCADFE61687ABDD /* LocalDev */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "PaneGrid/Resources/PaneGrid-LocalDev.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = PaneGrid/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.panegrid;
+				SDKROOT = macosx;
+			};
+			name = LocalDev;
+		};
+		C2506E1B1932F290514722D9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "PaneGrid/Resources/PaneGrid-LocalDev.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = PaneGrid/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.panegrid;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		F34F371FFA1391711F3C1DC9 /* LocalDev */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 79589W7URQ;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = LocalDev;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3C1F5EF789EBBC5C2773CD68 /* Build configuration list for PBXProject "PaneGrid" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				83558EAB6367EB739499BB1B /* Debug */,
+				F34F371FFA1391711F3C1DC9 /* LocalDev */,
+				2FDD8A8B1F2EC4C2FF0AEFCC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C85C2C3A8BED36F2F51FAF4F /* Build configuration list for PBXNativeTarget "PaneGrid" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C2506E1B1932F290514722D9 /* Debug */,
+				90C594919CCADFE61687ABDD /* LocalDev */,
+				03BCE8E92CAFACC52FD9AC92 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 28DC9552DAE5A817BE930831 /* Project object */;
+}
