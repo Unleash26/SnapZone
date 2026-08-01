@@ -43,6 +43,7 @@ final class OverlayWindowController: NSWindowController {
         // 通常スナップ時は常に「現在アクティブなレイアウト」を最優先で使う
         let layout = LayoutStore.shared.activeLayout ?? currentLayout ?? LayoutTemplates.half
         currentLayout = layout
+        hoveredZoneID = nil
         // SnapEngine にも現在のレイアウトを渡す
         SnapEngine.shared.updateLayout(layout)
         setupIfNeeded(layout: layout)
@@ -50,6 +51,7 @@ final class OverlayWindowController: NSWindowController {
     }
 
     func hide() {
+        hoveredZoneID = nil
         animateOut()
     }
 
@@ -65,9 +67,9 @@ final class OverlayWindowController: NSWindowController {
 
     private func setupIfNeeded(layout: Layout) {
         guard let screen = targetScreen() else { return }
-        // Bug2: メニューバーを避けるため frame ではなく frame 全体を使う
-        // （オーバーレイは画面全体を覆う必要があるため frame を使う。ウィンドウは ignoresMouseEvents = true なので操作に影鿹なし）
-        let screenFrame = screen.frame
+        // WindowMover と同じ visibleFrame を使い、表示したゾーンと実際の
+        // スナップ先がメニューバー / Dock の分だけずれないようにする。
+        let screenFrame = screen.visibleFrame
 
         if overlayView == nil {
             // 初回のみ生成

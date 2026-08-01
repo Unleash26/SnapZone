@@ -29,10 +29,10 @@ final class SnapEngine {
     }
 
     /// ホバー中のゾーンIDを更新してオーバーレイに通知
-    @MainActor func updateHover(at screenPoint: CGPoint) {
+    @MainActor func updateHover(at screenPoint: CGPoint, force: Bool = false) {
         let zone = hitZone(at: screenPoint)
         let newID = zone?.id
-        if newID != hoveredZoneID {
+        if force || newID != hoveredZoneID {
             hoveredZoneID = newID
             OverlayWindowController.shared.highlightZone(id: newID)
         }
@@ -62,7 +62,8 @@ final class SnapEngine {
     @MainActor private func relativePoint(_ point: CGPoint, in screen: NSScreen) -> CGPoint {
         // プライマリスクリーン（AppKit 座標の Y=0 基準）の高さ
         let primaryH = NSScreen.screens.first?.frame.height ?? screen.frame.height
-        let f = screen.frame
+        // WindowMover / OverlayWindowController と同じ作業領域を基準にする。
+        let f = screen.visibleFrame
 
         // スクリーン左端・上端（CGEvent 左上原点）での位置
         let screenLeft = f.minX

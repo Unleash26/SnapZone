@@ -12,9 +12,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var onboardingWC: OnboardingWindowController?
     private var permissionRetryTimer: Timer?
 
+    private var isRunningUnitTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
     // MARK: - Lifecycle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Hosted unit tests should not install global event taps or show permission UI.
+        guard !isRunningUnitTests else { return }
+
         setupMenuBar()
         EventTapManager.shared.start()
         startPermissionRetryIfNeeded()
@@ -24,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
+        guard !isRunningUnitTests else { return }
         EventTapManager.shared.requestAccessibilityPromptIfNeeded()
         EventTapManager.shared.start()
         startPermissionRetryIfNeeded()
@@ -52,7 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popover.contentViewController = NSHostingController(
             rootView: MenuBarView(
                 onOpenEditor:   { [weak self] in self?.openZoneEditor() },
-                onOpenSettings: { [weak self] in self?.openSettings() }
+                onOpenSettings: { [weak self] in self?.openSettings() },
+                onQuit:         { NSApp.terminate(nil) }
             )
             .environmentObject(LayoutStore.shared)
             .environmentObject(AppConfig.shared)

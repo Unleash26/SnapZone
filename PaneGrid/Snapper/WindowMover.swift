@@ -44,7 +44,8 @@ final class WindowMover {
         }
         var parent: CFTypeRef?
         AXUIElementCopyAttributeValue(element, kAXParentAttribute as CFString, &parent)
-        guard let p = parent else { return nil }
+        guard let p = parent,
+              CFGetTypeID(p) == AXUIElementGetTypeID() else { return nil }
         return windowAncestor(of: p as! AXUIElement, depth: depth + 1)
     }
 

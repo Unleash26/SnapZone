@@ -27,12 +27,15 @@ struct SettingsView: View {
                     .onChange(of: config.launchAtLogin) { _ in applyLoginItem() }
             }
             Section("Snap Behavior") {
-                Picker("Modifier Key", selection: $config.snapModifier) {
+                Picker("Alternative Key", selection: $config.snapModifier) {
                     ForEach(AppConfig.SnapModifier.allCases, id: \.self) { mod in
                         Text(mod.label).tag(mod)
                     }
                 }
                 .pickerStyle(.segmented)
+                Text("Shift always works. Control or Option can also be enabled.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
                 Toggle("Enable Snapping", isOn: $config.snapEnabled)
             }
             Section("Zone Spacing") {

@@ -7,7 +7,11 @@ final class AppConfig: ObservableObject {
     enum SnapModifier: Int, CaseIterable {
         case shift = 0, control = 1, option = 2
         var label: String {
-            switch self { case .shift: return "⇧ Shift"; case .control: return "⌃ Control"; case .option: return "⌥ Option" }
+            switch self {
+            case .shift: return "Shift only"
+            case .control: return "⌃ Control"
+            case .option: return "⌥ Option"
+            }
         }
         var cgFlag: CGEventFlags {
             switch self { case .shift: return .maskShift; case .control: return .maskControl; case .option: return .maskAlternate }

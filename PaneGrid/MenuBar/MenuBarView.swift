@@ -9,6 +9,7 @@ struct MenuBarView: View {
 
     var onOpenEditor: () -> Void
     var onOpenSettings: () -> Void
+    var onQuit: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -86,6 +87,16 @@ struct MenuBarView: View {
             }
             .buttonStyle(.plain)
             .help("Settings")
+
+            Divider().frame(height: 20)
+
+            Button(action: onQuit) {
+                Image(systemName: "power")
+                    .font(.system(size: 13))
+                    .frame(width: 40, height: 40)
+            }
+            .buttonStyle(.plain)
+            .help("Quit PaneGrid")
         }
     }
 }

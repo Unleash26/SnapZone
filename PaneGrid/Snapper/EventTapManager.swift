@@ -12,8 +12,7 @@ final class EventTapManager {
     private let accessibilityPromptCooldown: CFAbsoluteTime = 2.0
     private var lastEventTapTime: CFAbsoluteTime = 0
     private let eventTapFreshInterval: CFAbsoluteTime = 0.25
-    private var isShiftDown = false
-    private var isDragging = false
+    private var gestureState = SnapGestureState()
     private var draggedWindowRef: AXUIElement?
     private var dragStartPoint: CGPoint = .zero
     private var dragStartWindowOrigin: CGPoint?
@@ -93,12 +92,29 @@ final class EventTapManager {
         eventTap = nil
         runLoopSource = nil
         stopFallbackMonitor()
+        endSnap()
     }
 
     // MARK: - Event Handling
 
     private func handle(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) {
-        guard AppConfig.shared.snapEnabled else { return }
+        // Disabled taps must always be re-enabled, even while snapping is turned off.
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            if let tap = eventTap {
+                CGEvent.tapEnable(tap: tap, enable: true)
+            }
+            return
+        }
+
+        lastEventTapTime = CFAbsoluteTimeGetCurrent()
+
+        guard AppConfig.shared.snapEnabled else {
+            dispatchMain { [weak self] in
+                guard let self, self.gestureState.isActive else { return }
+                self.endSnap()
+            }
+            return
+        }
         // If accessibility permission is revoked while running, immediately stop using AX-dependent flow.
         // This keeps the app from repeatedly running expensive failing AX calls on every input event.
         guard AXIsProcessTrusted() else {
@@ -109,71 +125,30 @@ final class EventTapManager {
             }
             return
         }
-        lastEventTapTime = CFAbsoluteTimeGetCurrent()
-
         switch type {
-        case .tapDisabledByTimeout, .tapDisabledByUserInput:
-            if let tap = eventTap {
-                CGEvent.tapEnable(tap: tap, enable: true)
-            }
-
         case .flagsChanged:
-            isShiftDown = isSnapModifierPressed(in: event)
-            if !isShiftDown && isDragging {
-                dispatchMain { [weak self] in self?.endSnap() }
-            }
+            // Once activated, keep the gesture latched until mouse-up. Relying on a
+            // transient flagsChanged snapshot could otherwise cancel a valid drag.
+            break
 
         case .leftMouseDown:
             let point = event.location
-            dragStartPoint = point
             dispatchMain { [weak self] in
-                guard let self else { return }
-                self.draggedWindowRef = WindowMover.shared.windowElement(at: point)
-                self.dragStartWindowOrigin = self.draggedWindowRef.flatMap { WindowMover.shared.windowPosition(of: $0) }
+                self?.beginPointerGesture(at: point)
             }
 
         case .leftMouseDragged:
-            isShiftDown = isSnapModifierPressed(in: event)
-            guard isShiftDown else {
-                // Shift を離した場合、ドラッグ中であればスナップを終了
-                if isDragging {
-                    dispatchMain { [weak self] in self?.endSnap() }
-                }
-                return
-            }
-            guard isPrimaryMouseButtonDown() else {
-                if isDragging {
-                    dispatchMain { [weak self] in self?.endSnap() }
-                }
-                return
-            }
             let point = event.location
-
-            if !isDragging {
-                dispatchMain { [weak self] in
-                    guard let self else { return }
-                    self.prepareDragContextIfNeeded(at: point)
-                    guard let winRef = self.draggedWindowRef,
-                          self.isWindowActuallyMoving(winRef) else { return }
-                    self.isDragging = true
-                    OverlayWindowController.shared.showForSnap()
-                }
-            } else {
-                dispatchMain {
-                    Task { @MainActor in
-                        SnapEngine.shared.updateHover(at: point)
-                    }
-                }
+            let modifierPressed = isSnapModifierPressed(in: event)
+            dispatchMain { [weak self] in
+                self?.continuePointerGesture(at: point, modifierPressed: modifierPressed)
             }
 
         case .leftMouseUp:
             let point = event.location
-            isShiftDown = isSnapModifierPressed(in: event)
-            let wasDragging  = isDragging
-            let wasShiftDown = isShiftDown
             dispatchMain { [weak self] in
                 guard let self else { return }
-                if wasDragging && wasShiftDown {
+                if self.gestureState.shouldCommitOnMouseUp {
                     Task { @MainActor [weak self] in self?.commitSnap(at: point) }
                 } else {
                     self.endSnap()
@@ -186,11 +161,14 @@ final class EventTapManager {
     }
 
     private func endSnap() {
-        isDragging = false
+        let wasActive = gestureState.isActive
+        gestureState.reset()
         draggedWindowRef = nil
         dragStartPoint = .zero
         dragStartWindowOrigin = nil
-        OverlayWindowController.shared.hide()
+        if wasActive {
+            OverlayWindowController.shared.hide()
+        }
     }
 
     @MainActor private func commitSnap(at point: CGPoint) {
@@ -246,51 +224,28 @@ final class EventTapManager {
     }
 
     private func handleFallback(event: NSEvent) {
-        guard AppConfig.shared.snapEnabled else { return }
         if CFAbsoluteTimeGetCurrent() - lastEventTapTime < eventTapFreshInterval { return }
+        guard AppConfig.shared.snapEnabled else {
+            if gestureState.isActive { endSnap() }
+            return
+        }
 
         switch event.type {
         case .flagsChanged:
-            isShiftDown = isSnapModifierPressed(in: event)
-            if !isShiftDown && isDragging {
-                endSnap()
-            }
+            // Active gestures are latched through mouse-up; see the CGEvent path.
+            break
 
         case .leftMouseDown:
             let point = currentPointerInCGEventCoords()
-            dragStartPoint = point
-            draggedWindowRef = WindowMover.shared.windowElement(at: point)
-            dragStartWindowOrigin = draggedWindowRef.flatMap { WindowMover.shared.windowPosition(of: $0) }
+            beginPointerGesture(at: point)
 
         case .leftMouseDragged:
-            isShiftDown = isSnapModifierPressed(in: event)
-            guard isShiftDown else {
-                if isDragging { endSnap() }
-                return
-            }
-            guard isPrimaryMouseButtonDown() else {
-                if isDragging { endSnap() }
-                return
-            }
             let point = currentPointerInCGEventCoords()
-            if !isDragging {
-                prepareDragContextIfNeeded(at: point)
-                guard let winRef = draggedWindowRef,
-                      isWindowActuallyMoving(winRef) else { return }
-                isDragging = true
-                OverlayWindowController.shared.showForSnap()
-            } else {
-                Task { @MainActor in
-                    SnapEngine.shared.updateHover(at: point)
-                }
-            }
+            continuePointerGesture(at: point, modifierPressed: isSnapModifierPressed(in: event))
 
         case .leftMouseUp:
             let point = currentPointerInCGEventCoords()
-            isShiftDown = isSnapModifierPressed(in: event)
-            let wasDragging = isDragging
-            let wasShiftDown = isShiftDown
-            if wasDragging && wasShiftDown {
+            if gestureState.shouldCommitOnMouseUp {
                 Task { @MainActor [weak self] in self?.commitSnap(at: point) }
             } else {
                 endSnap()
@@ -305,6 +260,51 @@ final class EventTapManager {
         let p = NSEvent.mouseLocation // AppKit global (left-bottom origin)
         let primaryH = NSScreen.screens.first?.frame.height ?? 0
         return CGPoint(x: p.x, y: primaryH - p.y) // CGEvent global (left-top origin)
+    }
+
+    private func beginPointerGesture(at point: CGPoint) {
+        if gestureState.isActive {
+            endSnap()
+        } else {
+            draggedWindowRef = nil
+            dragStartWindowOrigin = nil
+        }
+
+        dragStartPoint = point
+        draggedWindowRef = WindowMover.shared.windowElement(at: point)
+        dragStartWindowOrigin = draggedWindowRef.flatMap { WindowMover.shared.windowPosition(of: $0) }
+    }
+
+    private func continuePointerGesture(at point: CGPoint, modifierPressed: Bool) {
+        prepareDragContextIfNeeded(at: point)
+
+        let windowMoved: Bool
+        if gestureState.isActive {
+            windowMoved = true
+        } else if let winRef = draggedWindowRef {
+            windowMoved = isWindowActuallyMoving(winRef)
+        } else {
+            windowMoved = false
+        }
+
+        switch gestureState.updateDrag(
+            modifierPressed: modifierPressed,
+            windowMoved: windowMoved
+        ) {
+        case .ignored:
+            return
+
+        case .activated:
+            OverlayWindowController.shared.showForSnap()
+            Task { @MainActor in
+                SnapEngine.shared.updateHover(at: point, force: true)
+            }
+
+        case .continued:
+            Task { @MainActor in
+                SnapEngine.shared.updateHover(at: point)
+            }
+        }
     }
 
     private func prepareDragContextIfNeeded(at point: CGPoint) {
@@ -325,11 +325,6 @@ final class EventTapManager {
               let current = WindowMover.shared.windowPosition(of: window) else { return false }
         return abs(current.x - start.x) >= windowMoveThreshold ||
                abs(current.y - start.y) >= windowMoveThreshold
-    }
-
-    private func isPrimaryMouseButtonDown() -> Bool {
-        CGEventSource.buttonState(.combinedSessionState, button: .left) ||
-        (NSEvent.pressedMouseButtons & 1) != 0
     }
 
     /// メインスレッドに安全にディスパッチする。

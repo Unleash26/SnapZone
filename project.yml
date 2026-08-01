@@ -9,13 +9,12 @@ options:
 configs:
   Debug: debug
   Release: release
-  LocalDev: release   # ローカル常駐用: Sandbox なし・ad-hoc署名
+  LocalDev: release   # ローカル常駐用: Sandbox なし
 
 settings:
   base:
     SWIFT_VERSION: "5.9"
     MACOSX_DEPLOYMENT_TARGET: "13.0"
-    DEVELOPMENT_TEAM: "79589W7URQ"
     CODE_SIGN_STYLE: Manual
 
 schemes:
@@ -32,8 +31,13 @@ schemes:
     build:
       targets:
         PaneGrid: all
+        PaneGridTests: [test]
     run:
       config: LocalDev
+    test:
+      config: Debug
+      targets:
+        - PaneGridTests
     archive:
       config: LocalDev
 
@@ -47,15 +51,16 @@ targets:
         excludes:
           - "**/.DS_Store"
           - "Info.plist"
-          - "Resources/PaneGrid.entitlements"
           - "Resources/PaneGrid-LocalDev.entitlements"
     resources:
       - PaneGrid/Resources/Assets.xcassets
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.unleash.panegrid
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        # Keep the original ID across the PaneGrid rename so existing layouts,
+        # login-item state, and Accessibility permission remain valid.
+        PRODUCT_BUNDLE_IDENTIFIER: com.unleash.snapzone
+        MARKETING_VERSION: "1.0.1"
+        CURRENT_PROJECT_VERSION: "3"
         INFOPLIST_FILE: PaneGrid/Info.plist
         ENABLE_HARDENED_RUNTIME: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -66,10 +71,33 @@ targets:
           CODE_SIGN_ENTITLEMENTS: PaneGrid/Resources/PaneGrid-LocalDev.entitlements
           ENABLE_APP_SANDBOX: NO
         Release:
-          CODE_SIGN_ENTITLEMENTS: PaneGrid/Resources/PaneGrid.entitlements
-          CODE_SIGN_IDENTITY: "Apple Distribution"
+          # PaneGrid depends on Accessibility APIs that require a non-sandboxed
+          # build. Supply a Developer ID identity as an xcodebuild override for
+          # notarized distribution builds.
+          CODE_SIGN_ENTITLEMENTS: PaneGrid/Resources/PaneGrid-LocalDev.entitlements
+          CODE_SIGN_IDENTITY: "-"
           CODE_SIGN_STYLE: Manual
-          ENABLE_APP_SANDBOX: YES
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+          ENABLE_APP_SANDBOX: NO
         LocalDev:
           CODE_SIGN_ENTITLEMENTS: PaneGrid/Resources/PaneGrid-LocalDev.entitlements
+          CODE_SIGN_IDENTITY: "-"
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
           ENABLE_APP_SANDBOX: NO
+
+  PaneGridTests:
+    type: bundle.unit-test
+    platform: macOS
+    # Xcode 26's bundled XCTest runtime requires macOS 14; the app itself
+    # continues to support macOS 13.
+    deploymentTarget: "14.0"
+    sources:
+      - PaneGridTests
+    dependencies:
+      - target: PaneGrid
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.unleash.snapzone.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual

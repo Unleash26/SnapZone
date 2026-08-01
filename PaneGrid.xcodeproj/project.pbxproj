@@ -19,6 +19,7 @@
 		67245EBA118898EB5C7E19A6 /* ZoneEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DC65ABCF77A242FF19676B /* ZoneEditorView.swift */; };
 		6B3A297E7F1DC918F7ADAF47 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 29A5A8E6FA68B7F14C509950 /* Assets.xcassets */; };
 		8278E638F79B6302014DF9F9 /* WindowMover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91CCBCB6767441AD2F1F2D7A /* WindowMover.swift */; };
+		8B5C6FEF5BE88B6405FBBC8E /* SnapGestureStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F58A23F8EE2E73F274ED6775 /* SnapGestureStateTests.swift */; };
 		8BDBF9256764A6BE2EAFC897 /* EventTapManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371DA9957F15443A903150AD /* EventTapManager.swift */; };
 		92ADB6A6C7AEC07B11D6328B /* PaneGridApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57FA2AE4821A625D43E6843 /* PaneGridApp.swift */; };
 		B910B590CADCA80F37607B8D /* ZoneEditorWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0B6094B031FC74E50D179E /* ZoneEditorWindow.swift */; };
@@ -26,9 +27,20 @@
 		BCEBA07B07CE4C59EAC720CD /* ZoneCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA243CD36E8A754EE63B55A6 /* ZoneCanvasView.swift */; };
 		C66DB02D500545667E02830C /* LayoutStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA93592D7D41991C15208629 /* LayoutStore.swift */; };
 		D6EC45FFCA2229F9C29574C2 /* SnapEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138E758C2DC66C95AA7F2872 /* SnapEngine.swift */; };
+		DF1F05D896023A6C7FF046E9 /* SnapGestureState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 306BCEE6B12A40E3852AC4CE /* SnapGestureState.swift */; };
 		E34052DD229786AB1F85B240 /* OverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CF37B3F1DBE21B13E683465 /* OverlayView.swift */; };
 		F079E928F712EDA58998BCFE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A2A9FD8EAB0C7158FDC978 /* SettingsView.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		90751817813BD44FF4CAE58A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 28DC9552DAE5A817BE930831 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D7366121F1450CB996153CD8;
+			remoteInfo = PaneGrid;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		138E758C2DC66C95AA7F2872 /* SnapEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapEngine.swift; sourceTree = "<group>"; };
@@ -36,6 +48,7 @@
 		22DC65ABCF77A242FF19676B /* ZoneEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneEditorView.swift; sourceTree = "<group>"; };
 		29A5A8E6FA68B7F14C509950 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2CF37B3F1DBE21B13E683465 /* OverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayView.swift; sourceTree = "<group>"; };
+		306BCEE6B12A40E3852AC4CE /* SnapGestureState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapGestureState.swift; sourceTree = "<group>"; };
 		371DA9957F15443A903150AD /* EventTapManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventTapManager.swift; sourceTree = "<group>"; };
 		4DDCF88519AAA3F7E3E04535 /* Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layout.swift; sourceTree = "<group>"; };
 		4F0BE50FA0ED62EDB9D90B57 /* SettingsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindow.swift; sourceTree = "<group>"; };
@@ -43,6 +56,7 @@
 		5C0B6094B031FC74E50D179E /* ZoneEditorWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneEditorWindow.swift; sourceTree = "<group>"; };
 		821C7E1B89643C32B16E0C23 /* OnboardingWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWindow.swift; sourceTree = "<group>"; };
 		886DA12E2FA614063E8AE2E1 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		8E15C3CFB2217C6FC17D5D40 /* PaneGridTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PaneGridTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		918ED2E70085AA6563BC3DD7 /* ZoneInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneInspectorView.swift; sourceTree = "<group>"; };
 		91CCBCB6767441AD2F1F2D7A /* WindowMover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowMover.swift; sourceTree = "<group>"; };
 		A4261A4D79336D74EE9732E5 /* OverlayWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayWindowController.swift; sourceTree = "<group>"; };
@@ -52,6 +66,7 @@
 		EA93592D7D41991C15208629 /* LayoutStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutStore.swift; sourceTree = "<group>"; };
 		EDD32ABD270C32A4593FD7DD /* PaneGrid.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PaneGrid.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F5651F3452A400FBA4027905 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		F58A23F8EE2E73F274ED6775 /* SnapGestureStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapGestureStateTests.swift; sourceTree = "<group>"; };
 		F9016246AC58DDEE13809301 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -61,6 +76,7 @@
 			children = (
 				371DA9957F15443A903150AD /* EventTapManager.swift */,
 				138E758C2DC66C95AA7F2872 /* SnapEngine.swift */,
+				306BCEE6B12A40E3852AC4CE /* SnapGestureState.swift */,
 				91CCBCB6767441AD2F1F2D7A /* WindowMover.swift */,
 			);
 			path = Snapper;
@@ -70,6 +86,7 @@
 			isa = PBXGroup;
 			children = (
 				EDD32ABD270C32A4593FD7DD /* PaneGrid.app */,
+				8E15C3CFB2217C6FC17D5D40 /* PaneGridTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -146,6 +163,14 @@
 			path = PaneGrid;
 			sourceTree = "<group>";
 		};
+		909B3D6D38CBD67960697440 /* PaneGridTests */ = {
+			isa = PBXGroup;
+			children = (
+				F58A23F8EE2E73F274ED6775 /* SnapGestureStateTests.swift */,
+			);
+			path = PaneGridTests;
+			sourceTree = "<group>";
+		};
 		938478E6D475FB9165341040 /* Templates */ = {
 			isa = PBXGroup;
 			children = (
@@ -166,6 +191,7 @@
 			isa = PBXGroup;
 			children = (
 				909512C3B21E85E14BA5B2EF /* PaneGrid */,
+				909B3D6D38CBD67960697440 /* PaneGridTests */,
 				38F2D8F7BD7C416E7A2DF806 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -183,6 +209,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		507A57A7CBB022DDA6422868 /* PaneGridTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 98B1992CD4F4DC07CC5DE68E /* Build configuration list for PBXNativeTarget "PaneGridTests" */;
+			buildPhases = (
+				1277AD5EB5E4F17D985BA300 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				973845CE76A84A962D38A236 /* PBXTargetDependency */,
+			);
+			name = PaneGridTests;
+			packageProductDependencies = (
+			);
+			productName = PaneGridTests;
+			productReference = 8E15C3CFB2217C6FC17D5D40 /* PaneGridTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		D7366121F1450CB996153CD8 /* PaneGrid */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = C85C2C3A8BED36F2F51FAF4F /* Build configuration list for PBXNativeTarget "PaneGrid" */;
@@ -210,8 +254,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					507A57A7CBB022DDA6422868 = {
+						ProvisioningStyle = Manual;
+					};
 					D7366121F1450CB996153CD8 = {
-						DevelopmentTeam = 79589W7URQ;
 						ProvisioningStyle = Manual;
 					};
 				};
@@ -231,6 +277,7 @@
 			projectRoot = "";
 			targets = (
 				D7366121F1450CB996153CD8 /* PaneGrid */,
+				507A57A7CBB022DDA6422868 /* PaneGridTests */,
 			);
 		};
 /* End PBXProject section */
@@ -247,6 +294,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		1277AD5EB5E4F17D985BA300 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8B5C6FEF5BE88B6405FBBC8E /* SnapGestureStateTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		705A230213012E8E86B6BBE8 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -266,6 +321,7 @@
 				F079E928F712EDA58998BCFE /* SettingsView.swift in Sources */,
 				08871C88A4EAB08A7E2995C6 /* SettingsWindow.swift in Sources */,
 				D6EC45FFCA2229F9C29574C2 /* SnapEngine.swift in Sources */,
+				DF1F05D896023A6C7FF046E9 /* SnapGestureState.swift in Sources */,
 				8278E638F79B6302014DF9F9 /* WindowMover.swift in Sources */,
 				BCEBA07B07CE4C59EAC720CD /* ZoneCanvasView.swift in Sources */,
 				67245EBA118898EB5C7E19A6 /* ZoneEditorView.swift in Sources */,
@@ -276,17 +332,26 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		973845CE76A84A962D38A236 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D7366121F1450CB996153CD8 /* PaneGrid */;
+			targetProxy = 90751817813BD44FF4CAE58A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
 		03BCE8E92CAFACC52FD9AC92 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = PaneGrid/Resources/PaneGrid.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_ENTITLEMENTS = "PaneGrid/Resources/PaneGrid-LocalDev.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_APP_SANDBOX = YES;
+				CURRENT_PROJECT_VERSION = 3;
+				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = PaneGrid/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -294,11 +359,31 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.panegrid;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.snapzone;
 				SDKROOT = macosx;
 			};
 			name = Release;
+		};
+		2B13D6B421371F9995FA2C1F /* LocalDev */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.snapzone.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PaneGrid.app/Contents/MacOS/PaneGrid";
+			};
+			name = LocalDev;
 		};
 		2FDD8A8B1F2EC4C2FF0AEFCC /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -336,7 +421,6 @@
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 79589W7URQ;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -355,6 +439,46 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		5256B7ED1006AD2EE2450573 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.snapzone.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PaneGrid.app/Contents/MacOS/PaneGrid";
+			};
+			name = Debug;
+		};
+		65AFBC035C593BE6FFDE2549 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.snapzone.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PaneGrid.app/Contents/MacOS/PaneGrid";
 			};
 			name = Release;
 		};
@@ -394,7 +518,6 @@
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 79589W7URQ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -429,9 +552,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "PaneGrid/Resources/PaneGrid-LocalDev.entitlements";
 				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = PaneGrid/Info.plist;
@@ -440,8 +564,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.panegrid;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.snapzone;
 				SDKROOT = macosx;
 			};
 			name = LocalDev;
@@ -454,7 +578,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = PaneGrid/Info.plist;
@@ -463,8 +587,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.panegrid;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unleash.snapzone;
 				SDKROOT = macosx;
 			};
 			name = Debug;
@@ -505,7 +629,6 @@
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 79589W7URQ;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -536,6 +659,16 @@
 				83558EAB6367EB739499BB1B /* Debug */,
 				F34F371FFA1391711F3C1DC9 /* LocalDev */,
 				2FDD8A8B1F2EC4C2FF0AEFCC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		98B1992CD4F4DC07CC5DE68E /* Build configuration list for PBXNativeTarget "PaneGridTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5256B7ED1006AD2EE2450573 /* Debug */,
+				2B13D6B421371F9995FA2C1F /* LocalDev */,
+				65AFBC035C593BE6FFDE2549 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
